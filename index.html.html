@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بنك المستفيدين</title>
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#1b2a2f;--mute:#4d5f66;--pri:#0f6b6b;--pri2:#0b5252;--acc:#2f4f86;--line:#d3dcd9;--red:#b3261e;--redbg:#fdecea;--green:#1b6e3a;--greenbg:#e6f4ea;--warn:#8a5a00;--warnbg:#fff4d6;--focus:#1a56db}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tahoma,"Noto Naskh Arabic","Traditional Arabic",system-ui,sans-serif}
+h1,h2,h3{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.num{direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums}
+.negtxt{color:var(--red);font-weight:700}
+.top{position:sticky;top:0;z-index:20;background:var(--pri2);color:#fff;padding:8px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.top h1{font-size:1.25rem;margin-inline-end:auto}
+.top label{font-size:.85rem;display:flex;align-items:center;gap:6px}
+.top select{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 8px}
+.priv{min-height:48px;padding:0 18px;border-radius:24px;border:2px solid #fff;background:#fff;color:var(--pri2);font-weight:700;font-size:1rem;cursor:pointer}
+.priv[aria-pressed="true"]{background:#ffd54a;color:#3b2a00;border-color:#ffd54a}
+#save-status{font-size:.85rem;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:12px;min-height:28px}
+#save-status.err{background:var(--red)}
+.pol-badge{font-size:.8rem;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:12px}
+main{max-width:1280px;margin:0 auto;padding:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.kpi small{display:block;color:var(--mute)}
+.kpi b{font-size:1.25rem}
+.kpi.bad{border-color:var(--red);background:var(--redbg)}
+.kpi.bad b,.kpi.bad small{color:var(--red)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;border-bottom:2px solid var(--line);margin-bottom:12px}
+.tabs button{min-height:44px;padding:0 14px;border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;background:#e8eeec;cursor:pointer;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--card);font-weight:700;color:var(--pri2);border-color:var(--pri)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar input[type=search],.bar input[type=text],.bar input[type=date],.bar select,.fld input,.fld select,.fld textarea{min-height:44px;border:1px solid #98a8a4;border-radius:8px;padding:6px 10px;background:#fff;width:100%}
+.bar input[type=search]{max-width:280px}
+.bar .fld{min-width:140px;flex:1}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--pri);background:#fff;color:var(--pri2);cursor:pointer;font-weight:600}
+.btn:hover{background:#e3f1f0}
+.btn.pri{background:var(--pri);color:#fff}
+.btn.pri:hover{background:var(--pri2)}
+.btn.danger{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.sm{min-height:44px;min-width:44px;padding:0 10px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+thead th{background:#e3ecea;position:sticky;top:0;white-space:nowrap}
+tbody tr:nth-child(even){background:#f8fbfa}
+td.nm,th.nm{position:sticky;right:0;background:inherit;min-width:140px;font-weight:600}
+tbody td.nm{background:#fff}
+tr.neg td{background:var(--redbg)!important;color:var(--red)}
+tr.neg td.nm{background:var(--redbg)!important}
+tfoot td{font-weight:700;background:#e3ecea}
+.badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.8rem;font-weight:700;border:1px solid}
+.b-dep{color:var(--green);background:var(--greenbg);border-color:var(--green)}
+.b-ded{color:var(--acc);background:#e8eefa;border-color:var(--acc)}
+.b-rev{color:var(--warn);background:var(--warnbg);border-color:var(--warn)}
+.b-neg{color:var(--red);background:var(--redbg);border-color:var(--red)}
+.b-ok{color:var(--green);background:var(--greenbg);border-color:var(--green)}
+.voided{text-decoration:line-through;opacity:.7}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end;margin-top:12px}
+.hint{color:var(--mute);font-size:.88rem}
+.alert{padding:8px 12px;border-radius:8px;margin:8px 0;border:1px solid}
+.alert.err{background:var(--redbg);color:var(--red);border-color:var(--red)}
+.alert.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
+.alert.ok{background:var(--greenbg);color:var(--green);border-color:var(--green)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.sec{margin-bottom:18px}
+.sec h3{margin-bottom:8px;color:var(--pri2)}
+.fld{display:flex;flex-direction:column;gap:3px;margin-bottom:10px}
+.fld label{font-weight:600}
+.overlay{position:fixed;inset:0;background:rgba(10,25,30,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 10px}
+.modal{background:#fff;border-radius:14px;width:100%;max-width:520px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.modal.wide{max-width:900px}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}
+.mh h2{font-size:1.1rem}
+.x{min-width:44px;min-height:44px;border:0;background:transparent;font-size:1.2rem;cursor:pointer}
+.mb{padding:14px 16px}
+#toast{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
+#toast div{background:#1b2a2f;color:#fff;padding:9px 16px;border-radius:20px;pointer-events:auto;max-width:92vw}
+#toast div.err{background:var(--red)}
+#toast div.ok{background:var(--green)}
+.ws-item{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px;border:1px solid var(--line);border-radius:8px;margin-bottom:6px}
+.ws-item.cur{border-color:var(--pri);background:#e9f5f4}
+.guide li{margin-bottom:6px}
+.prev-wrap{background:#dfe6e4;padding:12px;overflow:auto;border-radius:8px;max-height:60vh}
+.prev-wrap>div{background:#fff;margin:0 auto;padding:10px;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+#print-root{display:none}
+@media (max-width:600px){main{padding:8px}.top h1{font-size:1.05rem}}
+@media print{
+  body>*:not(#print-root){display:none!important}
+  #print-root{display:block!important}
+  button,nav,.toolbar,.no-print,dialog{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{direction:rtl;background:#fff;color:#000}
+  table{width:100%;border-collapse:collapse;page-break-inside:auto}
+  tr{page-break-inside:avoid}thead{display:table-header-group}tfoot{display:table-footer-group}
+}
+</style>
+<style id="tpl-style"></style>
+<style id="page-style"></style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b5252">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b5252'/><text x='32' y='42' font-size='28' text-anchor='middle' fill='%23ffd54a'>ب</text></svg>">
+</head>
+<body>
+<noscript>يتطلب هذا التطبيق تفعيل JavaScript.</noscript>
+<header class="top toolbar" role="banner">
+  <h1>🏦 بنك المستفيدين</h1>
+  <label>سياسة العجز
+    <select id="sel-policy" aria-label="سياسة العجز">
+      <option value="strict">صارمة (Strict)</option>
+      <option value="flexible">مرنة (Flexible)</option>
+    </select>
+  </label>
+  <span class="pol-badge" id="pol-badge"></span>
+  <span class="pol-badge" id="ws-badge"></span>
+  <span id="save-status" role="status" aria-live="polite"></span>
+  <button class="priv" id="btn-privacy" data-act="privacy" aria-pressed="false">👁 إخفاء الأرصدة</button>
+</header>
+<main>
+  <section id="kpis" class="kpis" aria-label="لوحة المؤشرات"></section>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="الأقسام"></nav>
+  <section id="view" role="tabpanel"></section>
+</main>
+<div id="modal-root"></div>
+<div id="toast" aria-live="polite"></div>
+<div id="print-root"></div>
+<script>
+'use strict';
+/* ================= البيانات الابتدائية (من ملف الإكسيل) ================= */
+const SEED = {"students": [{"name": "نضال أدام", "opening": 0}, {"name": "الحلاوي ادام", "opening": 0}, {"name": "عبد الله كصير", "opening": 100}, {"name": "بلال الجد", "opening": 0}, {"name": "السكاني رياض", "opening": 0}, {"name": "عمر حميركو", "opening": 0}, {"name": "عبد الصمد جبوري", "opening": 0}, {"name": "أحمد الشرقاوي", "opening": 0}, {"name": "قبال يوسف", "opening": 0}, {"name": "محسن الشطيبي", "opening": 50}, {"name": "أيمن الحليمي", "opening": 50}, {"name": "المثابر السلاسي يحيى", "opening": 20}, {"name": "بلحرش ياسر", "opening": 50}, {"name": "البومسهولي يونس", "opening": 5}, {"name": "عشاق عثمان", "opening": 30}, {"name": "عمري حمزة", "opening": 40}, {"name": "جوليلي محمد", "opening": 20}, {"name": "اوفقير ياسين", "opening": 0}, {"name": "ماهر أحرضان", "opening": 50}, {"name": "الياس ادموسى", "opening": 0}, {"name": "رضا الزغموتي", "opening": 0}, {"name": "السعدي الياس", "opening": 0}, {"name": "منير زياد", "opening": 195}, {"name": "احميطوش ادام", "opening": 20}, {"name": "أحمد الأطرش", "opening": 100}, {"name": "الحسناوي عبد الهادي", "opening": 50}, {"name": "ماريغ عبد الهادي", "opening": 200}, {"name": "الهوري عبد الاله", "opening": 50}, {"name": "تمجيشت يوسف", "opening": 0}, {"name": "يونس باقدير", "opening": 200}, {"name": "أيمن أحبيبة", "opening": 70}, {"name": "يونس عنبور", "opening": 0}, {"name": "ياسين درخو", "opening": 470}, {"name": "أحمد الأصمك", "opening": 50}, {"name": "حمزة وحدان", "opening": 100}, {"name": "محمد امين بن حمو", "opening": 0}, {"name": "العقدة نبيل", "opening": 0}, {"name": "لكنيني أيمن", "opening": 100}, {"name": "مروان حميدي", "opening": 0}, {"name": "صلاح الدين اباحني", "opening": 0}, {"name": "جبور أيوب", "opening": 100}], "dataAudit": [{"source": "الأرصدة!AB2", "kind": "note", "text": "عجز 35"}, {"source": "الأرصدة!AC:CF", "kind": "empty-col", "text": "56 عموداً فارغاً إضافياً بعد عمود «الباقي» (لم تُنقل إلى الجداول)"}, {"source": "دليل الاستعمال!A35", "kind": "note", "text": "• إن سُجّل خصم والمبلغ المسلَّم فارغ، يظهر «المتبقي» سالباً وبالأحمر للتنبيه."}, {"source": "الأرصدة / المتبقي بعد كل خصم", "kind": "formula", "text": "معادلات الإكسيل (623 و5000) استُبدلت بحسابات مشتقة من دفتر العمليات؛ ولا توجد خصومات سابقة مسجَّلة في الملف (كل خانات D1…D20 فارغة)."}], "expected": {"students": 41, "beneficiaries": 23, "no_balance": 18, "total": 2120.0, "max_deductions": 20}};
+const SEED_TS = '2026-12-06T00:00:00.000Z';
+const APP_VERSION = '1.0.0', SCHEMA = 1;
+const TYPE_LABEL = { deduction: 'خصم', deposit: 'إيداع', reversal: 'عكس' };
+
+/* ================= Utils ================= */
+const Utils = (() => {
+  const DIG = '٠١٢٣٤٥٦٧٨٩';
+  // تقريب مالي إلى منزلتين
+  const round2 = v => { const x = Number(v) + Number.EPSILON; return Math.round(x * 100) / 100; };
+  const pad = (n, l = 2) => String(n).padStart(l, '0');
+  // تنسيق رقم بفاصل آلاف ومنزلتين
+  function fmtNum(v) {
+    const n = round2(v), neg = n < 0;
+    const [i, d] = Math.abs(n).toFixed(2).split('.');
+    return (neg ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + d;
+  }
+  const fmtMoney = v => fmtNum(v) + ' MAD';
+  // تحليل مبلغ: موجب فقط، يقبل 12.5 و12.50 و12,50
+  function parseAmount(raw) {
+    let s = String(raw == null ? '' : raw).trim().replace(/[٠-٩]/g, d => DIG.indexOf(d)).replace(/٫/g, '.');
+    if (!s) return { ok: false, error: 'المبلغ مطلوب.' };
+    let v;
+    if (/^\d+$/.test(s) || /^\d+\.\d{1,2}$/.test(s)) v = parseFloat(s);
+    else if (/^\d+,\d{2}$/.test(s)) v = parseFloat(s.replace(',', '.'));
+    else return { ok: false, error: 'صيغة المبلغ غير صالحة: أدخل رقماً موجباً فقط (مثال 12.50 أو 12,50) دون حروف أو إشارات.' };
+    if (!(v > 0)) return { ok: false, error: 'يجب أن يكون المبلغ أكبر من الصفر.' };
+    if (v > 10000000) return { ok: false, error: 'المبلغ كبير جداً.' };
+    return { ok: true, value: round2(v), normalized: round2(v).toFixed(2) };
+  }
+  const rnd = () => Math.random().toString(36).slice(2, 8);
+  const uid = p => p + '_' + Date.now().toString(36) + '_' + rnd();
+  const nowISO = () => new Date().toISOString();
+  function toLocalInput(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  function fmtDate(iso) {
+    const d = new Date(iso); if (isNaN(d)) return '';
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  }
+  const stamp = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const escapeHTML = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+  // FNV-1a 32 بت
+  function fnv1a(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return 'fnv1a-' + (h >>> 0).toString(16).padStart(8, '0');
+  }
+  // تسلسل ثابت المفاتيح (للمقارنة والتجزئة)
+  const stable = o => JSON.stringify(o, (k, v) => (v && typeof v === 'object' && !Array.isArray(v)) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
+  function download(name, mime, content) {
+    const blob = new Blob([content], { type: mime });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const norm = s => String(s || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
+  const clone = o => JSON.parse(JSON.stringify(o));
+  return { round2, pad, fmtNum, fmtMoney, parseAmount, uid, nowISO, toLocalInput, fmtDate, stamp, escapeHTML, debounce, fnv1a, stable, download, norm, clone, rnd };
+})();
+
+/* ================= State ================= */
+const State = (() => {
+  const KEY = { index: 'bank.v1.index', device: 'bank.v1.device', ws: id => 'bank.v1.ws.' + id, snap: (id, n) => 'bank.v1.ws.' + id + '.snap.' + n };
+  let ws = null, index = null, deviceId = '', timer = null, lastSnap = 0, loadError = '';
+  const status = { kind: '', text: '' };
+  const listeners = [];
+  const isEffective = o => !o.voided && o.type !== 'reversal' && !o.archived;
+  const sign = o => o.type === 'deposit' ? 1 : -1;
+  const sorted = a => a.slice().sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : (x.seq - y.seq) || (x.uid < y.uid ? -1 : 1)));
+
+  function defaultSettings() {
+    return { updatedAt: SEED_TS, org: '', supervisor: '', currency: 'MAD', deficitPolicy: 'strict',
+      reasons: ['مقصف', 'نشاط', 'تصوير', 'نقل', 'لوازم مدرسية', 'أخرى'], receiptTemplate: 'a4', autoReceiptPrompt: true, revealTimeoutMs: 8000,
+      sync: { enabled: false, type: 'rest', url: '', token: '', intervalMin: 0, lastSyncAt: null } };
+  }
+  // إنشاء ملف عمل جديد (من البيانات الأصلية أو فارغ)
+  function newWorkspace(name, fromSeed = true) {
+    return { workspaceId: Utils.uid('ws'), name, schemaVersion: SCHEMA,
+      students: fromSeed ? SEED.students.map((s, i) => ({ id: 'st_' + Utils.pad(i + 1, 3), name: s.name, openingBalance: Utils.round2(s.opening), createdAt: SEED_TS, updatedAt: SEED_TS, deleted: false })) : [],
+      ops: [], settings: defaultSettings(), dataAudit: Utils.clone(SEED.dataAudit), archive: [], counters: { seq: 0 }, tombstones: [] };
+  }
+  function readJSON(k) {
+    try { const raw = localStorage.getItem(k); if (raw == null) return null; return JSON.parse(raw); }
+    catch (e) { loadError = 'تعذّرت قراءة البيانات المحفوظة (' + k + ').'; return null; }
+  }
+  function fix(w) {
+    w.students = w.students || []; w.ops = w.ops || []; w.settings = Object.assign(defaultSettings(), w.settings || {});
+    w.settings.sync = Object.assign(defaultSettings().sync, w.settings.sync || {});
+    w.archive = w.archive || []; w.tombstones = w.tombstones || []; w.dataAudit = w.dataAudit || [];
+    w.counters = w.counters || { seq: 0 };
+    w.counters.seq = Math.max(w.counters.seq || 0, ...w.ops.map(o => o.seq || 0), 0);
+    return w;
+  }
+  function init() {
+    try { deviceId = localStorage.getItem(KEY.device); if (!deviceId) { deviceId = Utils.uid('dev'); localStorage.setItem(KEY.device, deviceId); } }
+    catch (e) { deviceId = deviceId || Utils.uid('dev'); }
+    index = readJSON(KEY.index);
+    if (index && index.list && index.list.length) {
+      ws = readJSON(KEY.ws(index.current));
+      if (!ws) { ws = newWorkspace((index.list.find(x => x.id === index.current) || {}).name || 'ملف العمل 1'); ws.workspaceId = index.current; }
+    } else {
+      ws = newWorkspace('ملف العمل 1');
+      index = { list: [{ id: ws.workspaceId, name: ws.name }], current: ws.workspaceId };
+    }
+    fix(ws); Audit.recomputeSnapshots(ws);
+    persistNow();
+  }
+  function setStatus(kind, text) { status.kind = kind; status.text = text; listeners.forEach(f => f(status)); }
+  function persistNow() {
+    try {
+      localStorage.setItem(KEY.ws(ws.workspaceId), JSON.stringify(ws));
+      localStorage.setItem(KEY.index, JSON.stringify(index));
+      setStatus('saved', 'تم الحفظ ' + new Date().toTimeString().slice(0, 8));
+      if (Date.now() - lastSnap > 300000) snapshot(true);
+    } catch (e) {
+      setStatus('error', 'فشل الحفظ: ' + (e && (e.name === 'QuotaExceededError' || e.code === 22) ? 'امتلأت سعة التخزين، نزّل نسخة احتياطية واحذف اللقطات القديمة.' : (e && e.message) || 'سبب غير معروف'));
+    }
+  }
+  // حفظ تلقائي مؤجّل (≤300ms)
+  function save() { setStatus('saving', 'جارٍ الحفظ…'); clearTimeout(timer); timer = setTimeout(persistNow, 250); }
+  // لقطة دوّارة (آخر 3)
+  function snapshot(silent) {
+    try {
+      const id = ws.workspaceId;
+      for (let n = 2; n > 0; n--) { const p = localStorage.getItem(KEY.snap(id, n - 1)); if (p != null) localStorage.setItem(KEY.snap(id, n), p); }
+      localStorage.setItem(KEY.snap(id, 0), JSON.stringify({ at: Utils.nowISO(), data: ws }));
+      lastSnap = Date.now(); return true;
+    } catch (e) {
+      try { for (let n = 0; n < 3; n++) localStorage.removeItem(KEY.snap(ws.workspaceId, n)); } catch (_) {}
+      if (!silent) setStatus('error', 'تعذّر إنشاء اللقطة: السعة ممتلئة'); return false;
+    }
+  }
+  function listSnaps() {
+    const out = [];
+    for (let n = 0; n < 3; n++) { const s = readJSON(KEY.snap(ws.workspaceId, n)); if (s && s.at) out.push({ n, at: s.at, students: (s.data.students || []).length, ops: (s.data.ops || []).length }); }
+    return out;
+  }
+  function restoreSnap(n) {
+    const s = readJSON(KEY.snap(ws.workspaceId, n)); if (!s || !s.data) return false;
+    const keep = ws.workspaceId; ws = fix(s.data); ws.workspaceId = keep; Audit.recomputeSnapshots(ws); persistNow(); return true;
+  }
+  const students = () => ws.students.filter(s => !s.deleted);
+  const studentById = id => ws.students.find(s => s.id === id);
+  // حساب كل الأرصدة من الدفتر (دالة نقية)
+  function calcBalances(w) {
+    const b = {};
+    w.students.forEach(s => { b[s.id] = s.openingBalance; });
+    w.ops.forEach(o => { if (isEffective(o) && o.studentId in b) b[o.studentId] += sign(o) * o.amount; });
+    Object.keys(b).forEach(k => { b[k] = Utils.round2(b[k]); });
+    return b;
+  }
+  const balances = () => calcBalances(ws);
+  const balanceOf = id => balances()[id] || 0;
+  function totals() {
+    const bal = balances(), sts = students();
+    const t = { students: sts.length, beneficiaries: 0, noBalance: 0, delivered: 0, deposits: 0, deductions: 0, remaining: 0, deficit: 0 };
+    sts.forEach(s => {
+      if (s.openingBalance > 0) t.beneficiaries++; else t.noBalance++;
+      t.delivered += s.openingBalance; t.remaining += bal[s.id]; if (bal[s.id] < 0) t.deficit += -bal[s.id];
+    });
+    ws.ops.forEach(o => { if (isEffective(o) && students().some(s => s.id === o.studentId)) { if (o.type === 'deposit') t.deposits += o.amount; else t.deductions += o.amount; } });
+    Object.keys(t).forEach(k => { t[k] = Utils.round2(t[k]); });
+    return t;
+  }
+  const deficitTotal = () => totals().deficit;
+  function setPolicy(p) { ws.settings.deficitPolicy = p; ws.settings.updatedAt = Utils.nowISO(); save(); }
+  function setSetting(k, v) { ws.settings[k] = v; ws.settings.updatedAt = Utils.nowISO(); save(); }
+  // مغادرة الملف الحالي وفتح آخر
+  function switchWorkspace(id) {
+    if (id === ws.workspaceId) return true;
+    persistNow();
+    const w = readJSON(KEY.ws(id)); if (!w) return false;
+    ws = fix(w); ws.workspaceId = id; index.current = id; Audit.recomputeSnapshots(ws); persistNow(); return true;
+  }
+  function createWorkspace(name, fromSeed) {
+    persistNow();
+    const w = newWorkspace(name, fromSeed); index.list.push({ id: w.workspaceId, name }); index.current = w.workspaceId; ws = w; persistNow(); return w;
+  }
+  function renameWorkspace(id, name) { const e = index.list.find(x => x.id === id); if (e) e.name = name; if (id === ws.workspaceId) ws.name = name; save(); }
+  function removeWorkspace(id) {
+    if (index.list.length < 2) return false;
+    index.list = index.list.filter(x => x.id !== id);
+    try { localStorage.removeItem(KEY.ws(id)); for (let n = 0; n < 3; n++) localStorage.removeItem(KEY.snap(id, n)); } catch (e) {}
+    if (id === ws.workspaceId) { const nid = index.list[0].id; ws = fix(readJSON(KEY.ws(nid)) || newWorkspace('ملف العمل')); ws.workspaceId = nid; index.current = nid; Audit.recomputeSnapshots(ws); }
+    persistNow(); return true;
+  }
+  function replaceWs(w) { const keep = { id: ws.workspaceId, name: ws.name, sync: ws.settings.sync }; ws = fix(w); ws.workspaceId = keep.id; ws.name = keep.name; ws.settings.sync = keep.sync; Audit.recomputeSnapshots(ws); persistNow(); }
+  const api = { KEY, init, save, persistNow, snapshot, listSnaps, restoreSnap, students, studentById, calcBalances, balances, balanceOf, totals, deficitTotal, setPolicy, setSetting,
+    switchWorkspace, createWorkspace, renameWorkspace, removeWorkspace, replaceWs, newWorkspace, defaultSettings, isEffective, sign, sorted, fix,
+    get: () => ws, index: () => index, deviceId: () => deviceId, status, onStatus: f => listeners.push(f), loadError: () => loadError, seed: SEED };
+  return api;
+})();
+
+/* ================= Audit (دفتر العمليات) ================= */
+const Audit = (() => {
+  const refOf = n => 'OP-' + Utils.pad(n, 6);
+  const nextRef = () => refOf(State.get().counters.seq + 1);
+  // إعادة حساب لقطات قبل/بعد والأرقام المعروضة
+  function recomputeSnapshots(w) {
+    const byStudent = {};
+    w.ops.forEach(o => { if (!o.archived) (byStudent[o.studentId] = byStudent[o.studentId] || []).push(o); });
+    const open = {}; w.students.forEach(s => { open[s.id] = s.openingBalance; });
+    Object.keys(byStudent).forEach(id => {
+      let b = open[id] || 0;
+      State.sorted(byStudent[id]).forEach(o => {
+        o.balanceBefore = Utils.round2(b);
+        const s = o.type === 'reversal' ? (o.reversedType === 'deduction' ? 1 : -1) : State.sign(o);
+        b = Utils.round2(b + s * o.amount); o.balanceAfter = b;
+      });
+    });
+    const cnt = {}; w.ops.forEach(o => { cnt[o.ref] = (cnt[o.ref] || 0) + 1; });
+    w.ops.forEach(o => { o.refShown = cnt[o.ref] > 1 ? o.ref + '·' + String(o.deviceId || '').slice(-2).toUpperCase() : o.ref; });
+    w.counters.seq = Math.max(w.counters.seq || 0, ...w.ops.map(o => o.seq || 0), 0);
+  }
+  // آخر عملية فعّالة (الأحدث إنشاءً)
+  const lastActiveOp = () => { const l = State.get().ops.filter(State.isEffective).sort((x, y) => (y.createdAt > x.createdAt ? 1 : y.createdAt < x.createdAt ? -1 : y.seq - x.seq)); return l[0] || null; };
+  // التحقق من عملية قبل التسجيل
+  function validate(p) {
+    const w = State.get();
+    const st = State.studentById(p.studentId); if (!st || st.deleted) return { ok: false, code: 'student', message: 'اختر تلميذاً صالحاً.' };
+    if (p.type !== 'deposit' && p.type !== 'deduction') return { ok: false, code: 'type', message: 'نوع العملية غير صالح.' };
+    const a = Utils.parseAmount(p.amountRaw); if (!a.ok) return { ok: false, code: 'amount', message: a.error };
+    const d = new Date(p.at); if (isNaN(d)) return { ok: false, code: 'date', message: 'التاريخ غير صالح.' };
+    if (d.getTime() > Date.now() + 86400000) return { ok: false, code: 'future', message: 'لا يُسمح بتاريخ يتجاوز الغد.' };
+    if (!String(p.reason || '').trim()) return { ok: false, code: 'reason', message: 'اختر السبب/البيان.' };
+    const balance = State.balanceOf(p.studentId);
+    const r = { ok: true, value: a.value, normalized: a.normalized, balance, resulting: Utils.round2(balance + (p.type === 'deposit' ? a.value : -a.value)) };
+    if (p.type === 'deduction' && a.value > balance) {
+      const available = Math.max(0, balance);
+      r.available = available; r.requested = a.value; r.deficit = Utils.round2(a.value - available);
+      if (w.settings.deficitPolicy === 'strict') { r.ok = false; r.code = 'deficit'; r.message = 'deficit'; } else r.needsConfirm = true;
+    }
+    return r;
+  }
+  // إنشاء عملية على ملف عمل (دالة صالحة للاختبار)
+  function makeOp(w, p) {
+    w.counters.seq = (w.counters.seq || 0) + 1;
+    const t = Utils.nowISO(), dev = State.deviceId() || 'dev_test';
+    const op = { uid: 'op_' + dev + '_' + Date.now().toString(36) + '_' + Utils.rnd(), seq: w.counters.seq, ref: refOf(w.counters.seq), studentId: p.studentId, type: p.type,
+      amount: p.amount, reason: p.reason || '', note: String(p.note || '').slice(0, 500), at: new Date(p.at).toISOString(), createdAt: t, updatedAt: t, deviceId: dev,
+      reverses: p.reverses || null, voided: false, archived: false, balanceBefore: 0, balanceAfter: 0 };
+    if (p.reversedType) op.reversedType = p.reversedType;
+    w.ops.push(op); recomputeSnapshots(w); return op;
+  }
+  function record(p) {
+    const v = validate(p); if (!v.ok) return v;
+    const op = makeOp(State.get(), { studentId: p.studentId, type: p.type, amount: v.value, reason: p.reason, note: p.note, at: p.at });
+    State.save(); return { ok: true, op, deficit: v.needsConfirm ? v.deficit : 0 };
+  }
+  // تراجع آمن عن آخر عملية فعّالة عبر عملية عكسية
+  function undoLast() {
+    const w = State.get(), o = lastActiveOp(); if (!o) return { ok: false, message: 'لا توجد عملية فعّالة للتراجع عنها.' };
+    if (o.type === 'reversal') return { ok: false, message: 'لا يمكن التراجع عن عملية عكسية.' };
+    if (o.type === 'deposit' && w.settings.deficitPolicy === 'strict' && State.balanceOf(o.studentId) - o.amount < 0)
+      return { ok: false, message: 'التراجع عن هذا الإيداع يجعل الرصيد سالباً، وهو ممنوع في الوضع الصارم.' };
+    const t = Utils.nowISO(); o.voided = true; o.updatedAt = t;
+    const rev = makeOp(w, { studentId: o.studentId, type: 'reversal', amount: o.amount, reason: 'عكس ' + o.refShown, note: 'تراجع عن ' + o.refShown, at: t, reverses: o.uid, reversedType: o.type });
+    State.save(); return { ok: true, op: rev, original: o };
+  }
+  // استعلام السجل بمرشحات مركّبة (AND)
+  function query(f, desc = true) {
+    const w = State.get();
+    let from = f.from ? new Date(f.from + 'T00:00:00').getTime() : null, to = f.to ? new Date(f.to + 'T23:59:59.999').getTime() : null;
+    const q = Utils.norm(f.text || '');
+    const nameOf = id => (State.studentById(id) || {}).name || '';
+    let list = w.ops.filter(o => {
+      if (!f.archived && o.archived) return false;
+      if (f.student && o.studentId !== f.student) return false;
+      if (f.type && o.type !== f.type) return false;
+      if (f.reason && o.reason !== f.reason) return false;
+      const t = new Date(o.at).getTime();
+      if (from !== null && t < from) return false; if (to !== null && t > to) return false;
+      if (q && !Utils.norm(o.note + ' ' + o.refShown + ' ' + o.ref + ' ' + o.reason + ' ' + nameOf(o.studentId)).includes(q)) return false;
+      return true;
+    });
+    list = State.sorted(list); if (desc) list.reverse(); return list;
+  }
+  return { refOf, nextRef, recomputeSnapshots, lastActiveOp, validate, makeOp, record, undoLast, query };
+})();
+
+/* ================= Sync (ملفات العمل، JSON، الدمج) ================= */
+const Sync = (() => {
+  const pub = w => ({ students: w.students, ops: w.ops, settings: (() => { const s = Utils.clone(w.settings); delete s.sync; return s; })(), tombstones: w.tombstones, dataAudit: w.dataAudit, archive: w.archive, counters: w.counters });
+  // تصدير JSON بمخطط التبادل
+  function buildExport(w) {
+    const data = Utils.clone(pub(w));
+    return { format: 'bank-beneficiaries-sync', schemaVersion: SCHEMA, appVersion: APP_VERSION, exportedAt: Utils.nowISO(), deviceId: State.deviceId(), workspaceId: w.workspaceId, workspaceName: w.name, data, checksum: Utils.fnv1a(JSON.stringify(data)) };
+  }
+  function exportJSON() {
+    const w = State.get(), o = buildExport(w);
+    Utils.download('bank-sync-' + Utils.stamp() + '.json', 'application/json;charset=utf-8', JSON.stringify(o, null, 1)); return o;
+  }
+  const strip = o => { const c = Object.assign({}, o); delete c.balanceBefore; delete c.balanceAfter; delete c.refShown; return c; };
+  // دمج ملف عمل وارد: اتحاد بالمعرّف، الأحدث يفوز، الأعلام المنطقية تُجمع، لا حذف لسجلات الأجهزة الأخرى
+  function merge(local, incoming) {
+    const rep = { added: 0, updated: 0, conflicts: 0, skipped: 0 };
+    const out = Utils.clone(local), inc = Utils.clone(incoming);
+    function mergeList(a, b, key, flags) {
+      const m = new Map(a.map(r => [typeof key === 'function' ? key(r) : r[key], r]));
+      b.forEach(r => {
+        const k = typeof key === 'function' ? key(r) : r[key], l = m.get(k);
+        if (!l) { m.set(k, r); rep.added++; return; }
+        const ls = Utils.stable(strip(l)), rs = Utils.stable(strip(r));
+        if (ls === rs) { rep.skipped++; return; }
+        const lu = l.updatedAt || '', ru = r.updatedAt || '';
+        const win = ru > lu ? r : (ru < lu ? l : (rs > ls ? r : l));
+        const mg = Object.assign({}, win);
+        (flags || []).forEach(f => { mg[f] = !!(l[f] || r[f]); });
+        mg.updatedAt = ru > lu ? ru : lu;
+        if (Utils.stable(strip(mg)) === ls) { rep.skipped++; return; }
+        rep.updated++; if (ru === lu) rep.conflicts++;
+        m.set(k, mg);
+      });
+      return Array.from(m.values());
+    }
+    out.students = mergeList(out.students, inc.students || [], 'id', ['deleted']).sort((x, y) => x.id < y.id ? -1 : 1);
+    out.ops = mergeList(out.ops, inc.ops || [], 'uid', ['voided', 'archived']).sort((x, y) => x.at < y.at ? -1 : x.at > y.at ? 1 : (x.uid < y.uid ? -1 : 1));
+    out.archive = mergeList(out.archive || [], inc.archive || [], 'id').sort((x, y) => x.id < y.id ? -1 : 1);
+    // المحذوفات المنطقية
+    const tm = new Map((out.tombstones || []).map(t => [t.kind + ':' + t.id, t]));
+    (inc.tombstones || []).forEach(t => { const k = t.kind + ':' + t.id, l = tm.get(k); if (!l) { tm.set(k, t); rep.added++; } else if (t.deletedAt > l.deletedAt) { tm.set(k, t); rep.updated++; } else rep.skipped++; });
+    out.tombstones = Array.from(tm.values()).sort((x, y) => (x.kind + x.id) < (y.kind + y.id) ? -1 : 1);
+    out.students.forEach(s => { const t = tm.get('student:' + s.id); if (t && t.deletedAt > (s.updatedAt || '')) s.deleted = true; });
+    // الإعدادات: الأحدث يفوز حقلاً حقلاً، ولا يُستورد الرمز ولا المعرّف المحلي
+    const is = inc.settings || {}, ls = out.settings;
+    const st2 = x => { const c = Object.assign({}, x); delete c.sync; delete c.deviceId; return c; };
+    const sa = st2(ls), sb = st2(is);
+    if (Utils.stable(sa) !== Utils.stable(sb) && ((is.updatedAt || '') > (ls.updatedAt || '') || ((is.updatedAt || '') === (ls.updatedAt || '') && Utils.stable(sb) > Utils.stable(sa)))) {
+      rep.updated++; out.settings = Object.assign({}, ls, sb, { sync: ls.sync });
+    }
+    const seen = new Set((out.dataAudit || []).map(d => d.source + '|' + d.text));
+    (inc.dataAudit || []).forEach(d => { if (!seen.has(d.source + '|' + d.text)) out.dataAudit.push(d); });
+    out.counters = { seq: Math.max((out.counters || {}).seq || 0, (inc.counters || {}).seq || 0, ...out.ops.map(o => o.seq || 0)) };
+    Audit.recomputeSnapshots(out);
+    return { report: rep, result: out };
+  }
+  // قراءة ملف JSON وارد والتحقق منه
+  function parseImport(text) {
+    let o; try { o = JSON.parse(text); } catch (e) { return { ok: false, message: 'الملف ليس JSON صالحاً.' }; }
+    if (!o || o.format !== 'bank-beneficiaries-sync' || !o.data) return { ok: false, message: 'صيغة الملف غير مدعومة (ليس ملف مزامنة لبنك المستفيدين).' };
+    const warn = [];
+    if (o.checksum !== Utils.fnv1a(JSON.stringify(o.data))) warn.push('المجموع الاختباري (checksum) لا يطابق: قد يكون الملف معدَّلاً أو تالفاً.');
+    if ((o.schemaVersion || 0) > SCHEMA) warn.push('إصدار المخطط أحدث من المدعوم؛ قد تُتجاهل بعض الحقول.');
+    const d = o.data; if (!Array.isArray(d.students) || !Array.isArray(d.ops)) return { ok: false, message: 'بنية البيانات ناقصة.' };
+    return { ok: true, obj: o, warn };
+  }
+  function toIncoming(o) { const d = o.data; return { students: d.students, ops: d.ops, settings: d.settings || {}, tombstones: d.tombstones || [], dataAudit: d.dataAudit || [], archive: d.archive || [], counters: d.counters || { seq: 0 } }; }
+  function previewImport(o, mode) {
+    const local = State.get();
+    if (mode === 'replace') return { report: { added: (o.data.ops || []).length, updated: 0, conflicts: 0, skipped: 0 }, result: null };
+    return merge(local, toIncoming(o));
+  }
+  function applyImport(o, mode) {
+    State.snapshot(true);
+    const local = State.get();
+    if (mode === 'replace') { const inc = toIncoming(o); const w = Utils.clone(local); w.students = inc.students; w.ops = inc.ops; w.tombstones = inc.tombstones; w.archive = inc.archive; w.dataAudit = inc.dataAudit; w.counters = inc.counters; const ns = Object.assign({}, local.settings, inc.settings, { sync: local.settings.sync }); w.settings = ns; State.replaceWs(w); return; }
+    const m = merge(local, toIncoming(o)); State.replaceWs(m.result);
+  }
+  // أرشفة: لقطة الفترة ثم تصفير اختياري (الأرصدة الباقية تصبح افتتاحية)
+  function archive(label, reset) {
+    const w = State.get(), exp = buildExport(w);
+    Utils.download('bank-archive-' + Utils.stamp() + '.json', 'application/json;charset=utf-8', JSON.stringify(exp, null, 1));
+    const t = Utils.nowISO(), tot = State.totals();
+    w.archive.push({ id: Utils.uid('ar'), at: t, updatedAt: t, label: label || 'أرشفة', snapshotChecksum: exp.checksum, ops: w.ops.filter(o => !o.archived).length, remaining: tot.remaining, reset: !!reset });
+    if (reset) {
+      const bal = State.balances();
+      w.students.forEach(s => { s.openingBalance = bal[s.id]; s.updatedAt = t; });
+      w.ops.forEach(o => { if (!o.archived) { o.archived = true; o.updatedAt = t; } });
+      Audit.recomputeSnapshots(w);
+    }
+    State.save();
+  }
+  // إعادة الضبط إلى البيانات الأصلية (منطقياً: تُؤرشف العمليات ولا تُحذف)
+  function resetAll() {
+    const w = State.get(), t = Utils.nowISO(); State.snapshot(true);
+    w.ops.forEach(o => { if (!o.archived) { o.archived = true; o.updatedAt = t; } });
+    w.students.forEach(s => {
+      const i = SEED.students.findIndex((x, n) => 'st_' + Utils.pad(n + 1, 3) === s.id);
+      if (i >= 0) { s.openingBalance = Utils.round2(SEED.students[i].opening); s.deleted = false; s.updatedAt = t; }
+      else if (!s.deleted) { s.deleted = true; s.updatedAt = t; w.tombstones.push({ kind: 'student', id: s.id, deletedAt: t }); }
+    });
+    w.archive.push({ id: Utils.uid('ar'), at: t, updatedAt: t, label: 'إعادة ضبط البيانات', snapshotChecksum: '', ops: 0, remaining: 0, reset: true });
+    Audit.recomputeSnapshots(w); State.save();
+  }
+  /* واصل سحابي اختياري: معطّل افتراضياً، ولا fetch ما دام معطّلاً */
+  const remote = (() => {
+    let tm = null;
+    const cfg = () => State.get().settings.sync;
+    async function req(method, body) {
+      const c = cfg(); if (!State.get().settings.sync.enabled) return { ok: false, msg: 'المزامنة السحابية معطّلة.' };
+      let url = String(c.url || '').trim();
+      try { const u = new URL(url); if (u.protocol !== 'https:' && u.protocol !== 'http:') throw 0; } catch (e) { return { ok: false, msg: 'العنوان غير صالح.' }; }
+      if (c.type === 'firebase' && !/\.json/.test(url)) url = url.replace(/\/$/, '') + '.json' + (c.token ? '?auth=' + encodeURIComponent(c.token) : '');
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 10000);
+      try {
+        const init = { method, signal: ctl.signal };
+        if (body) { init.headers = { 'Content-Type': 'application/json' }; init.body = JSON.stringify(body); }
+        if (c.type === 'rest' && c.token) init.headers = Object.assign(init.headers || {}, { Authorization: 'Bearer ' + c.token });
+        const r = await fetch(url, init); clearTimeout(t);
+        if (!r.ok) return { ok: false, msg: 'ردّ الخادم: ' + r.status };
+        const txt = await r.text(); return { ok: true, data: txt ? JSON.parse(txt) : null };
+      } catch (e) { clearTimeout(t); return { ok: false, msg: 'تعذّر الاتصال، العمل المحلي مستمر.' }; }
+    }
+    const test = () => req('GET');
+    const push = () => req('PUT', buildExport(State.get()));
+    const pull = () => req('GET');
+    function schedule(onResult) {
+      clearInterval(tm); tm = null; const c = cfg();
+      if (!c.enabled || !(c.intervalMin > 0)) return;
+      tm = setInterval(async () => {
+        const r = await pull(); if (!r.ok) return onResult && onResult(r);
+        const p = r.data && parseImport(JSON.stringify(r.data)); if (!p || !p.ok) return;
+        applyImport(p.obj, 'merge'); await push(); State.get().settings.sync.lastSyncAt = Utils.nowISO(); State.save(); onResult && onResult({ ok: true, auto: true });
+      }, c.intervalMin * 60000);
+    }
+    return { test, push, pull, schedule };
+  })();
+  return { buildExport, exportJSON, merge, parseImport, previewImport, applyImport, archive, resetAll, remote, toIncoming };
+})();
+
+/* ================= قوالب الطباعة (CSS مشترك للمعاينة والطباعة وPDF) ================= */
+const TPL_CSS = `
+.tpl-a4{font:12pt/1.6 "Segoe UI",Tahoma,"Noto Naskh Arabic","Traditional Arabic",sans-serif;color:#000;direction:rtl}
+.tpl-a4 header{border-bottom:2px solid #000;padding-bottom:6mm;margin-bottom:6mm;display:flex;justify-content:space-between;gap:8mm}
+.tpl-a4 h2{margin:0 0 2mm;font-size:16pt}
+.tpl-a4 table{width:100%;border-collapse:collapse;margin:3mm 0}
+.tpl-a4 th,.tpl-a4 td{border:1px solid #444;padding:2mm 3mm;text-align:right;font-size:11pt}
+.tpl-a4 th{background:#e5e5e5}
+.tpl-a4 footer{border-top:1px solid #000;font-size:9pt;padding-top:3mm;margin-top:8mm;display:flex;justify-content:space-between}
+.tpl-a4 .sign{margin-top:20mm;display:flex;justify-content:space-between}
+.tpl-a4 .sign div{width:60mm;border-top:1px solid #000;text-align:center;padding-top:2mm}
+.tpl-t80,.tpl-t58{margin:0 auto;font-family:"Courier New",Tahoma,monospace;color:#000;direction:rtl;background:#fff}
+.tpl-t80{width:72mm;font-size:10pt;line-height:1.35}
+.tpl-t58{width:48mm;font-size:9pt;line-height:1.3}
+.tpl-t80 hr,.tpl-t58 hr{border:0;border-top:1px dashed #000;margin:2mm 0}
+.tpl-t80 .row,.tpl-t58 .row{display:flex;justify-content:space-between;gap:2mm}
+.tpl-t80 .big,.tpl-t58 .big{font-size:12pt;font-weight:700;text-align:center}
+.tpl-t80 .c,.tpl-t58 .c{text-align:center}
+.tl{color:#000}.neg-r{color:#b00020;font-weight:700}
+.tpl-t80 .neg-r,.tpl-t58 .neg-r{color:#000}
+`;
+const PAGE_CSS = { a4: '@page{size:A4;margin:15mm 12mm 20mm}', t80: '@page{size:80mm auto;margin:2mm}', t58: '@page{size:58mm auto;margin:1.5mm}' };
+
+/* ================= Print ================= */
+const Print = (() => {
+  const esc = Utils.escapeHTML;
+  // تبديل @page فعلياً بحسب القالب
+  function setPageStyle(t) { document.getElementById('page-style').textContent = PAGE_CSS[t] || PAGE_CSS.a4; }
+  const mny = (v, reveal, sid) => (reveal || !UI.isMasked(sid)) ? '<bdi class="num">' + Utils.fmtMoney(v) + '</bdi>' : '<bdi class="num">••••• MAD</bdi>';
+  const head = () => { const s = State.get().settings; return { org: s.org || 'بنك المستفيدين', sup: s.supervisor || '' }; };
+  // إيصال عملية
+  function receiptHTML(opUid, tpl, reveal) {
+    const w = State.get(), o = w.ops.find(x => x.uid === opUid); if (!o) return '<p>العملية غير موجودة.</p>';
+    const st = State.studentById(o.studentId) || { name: '' }, h = head(), sid = o.studentId;
+    const title = o.type === 'deposit' ? 'إيصال إيداع' : o.type === 'deduction' ? 'إيصال خصم' : 'إيصال عكس عملية';
+    const f = [['التلميذ', esc(st.name)], ['نوع العملية', TYPE_LABEL[o.type]], ['التاريخ والوقت', Utils.fmtDate(o.at)], ['السبب/البيان', esc(o.reason)], ['الملاحظة', esc(o.note || '—')], ['المبلغ', mny(o.amount, reveal, sid)], ['الرصيد السابق', mny(o.balanceBefore, reveal, sid)], ['الرصيد الجديد', mny(o.balanceAfter, reveal, sid)]];
+    if (tpl === 'a4') return '<header><div><h2>' + esc(h.org) + '</h2><div>' + title + '</div></div><div>المرجع: <bdi class="num">' + esc(o.refShown) + '</bdi><br>' + Utils.fmtDate(o.at) + '</div></header>' +
+      '<table>' + f.map(r => '<tr><th style="width:35%">' + r[0] + '</th><td>' + r[1] + '</td></tr>').join('') + '</table>' +
+      '<div class="sign"><div>توقيع المشرف' + (h.sup ? ' — ' + esc(h.sup) : '') + '</div><div>توقيع المستلم / ولي الأمر</div></div>' +
+      '<footer><span>' + esc(h.sup) + '</span><span>العملة: MAD</span><span>طُبع: ' + Utils.fmtDate(new Date().toISOString()) + '</span></footer>';
+    return '<div class="big">' + esc(h.org) + '</div><div class="c">' + title + '</div><hr>' +
+      '<div class="row"><span>المرجع</span><bdi class="num">' + esc(o.refShown) + '</bdi></div><div class="row"><span>التاريخ</span><bdi class="num">' + Utils.fmtDate(o.at) + '</bdi></div>' +
+      '<div class="row"><span>التلميذ</span><span>' + esc(st.name) + '</span></div><div class="row"><span>النوع</span><span>' + TYPE_LABEL[o.type] + '</span></div><div class="row"><span>البيان</span><span>' + esc(o.reason) + '</span></div><hr>' +
+      '<div class="big">' + mny(o.amount, reveal, sid) + '</div><hr><div class="row"><span>قبل</span>' + mny(o.balanceBefore, reveal, sid) + '</div><div class="row"><span>بعد</span>' + mny(o.balanceAfter, reveal, sid) + '</div><hr>' +
+      '<div style="margin-top:6mm;border-top:1px solid #000" class="c">توقيع</div><div class="c">شكراً</div>';
+  }
+  // كشف حساب تلميذ
+  function statementHTML(studentId, tpl, reveal) {
+    const w = State.get(), st = State.studentById(studentId); if (!st) return '';
+    const ops = State.sorted(w.ops.filter(o => o.studentId === studentId && !o.archived)), bal = State.balanceOf(studentId), h = head();
+    const neg = bal < 0;
+    if (tpl === 'a4') return '<header><div><h2>' + esc(h.org) + '</h2><div>كشف حساب: ' + esc(st.name) + '</div></div><div>' + Utils.fmtDate(new Date().toISOString()) + '</div></header>' +
+      '<table><thead><tr><th>المرجع</th><th>التاريخ</th><th>البيان</th><th>النوع</th><th>المبلغ</th><th>قبل</th><th>بعد</th></tr></thead><tbody>' +
+      ops.map(o => '<tr' + (o.voided ? ' style="text-decoration:line-through"' : '') + '><td>' + esc(o.refShown) + '</td><td>' + Utils.fmtDate(o.at) + '</td><td>' + esc(o.reason) + '</td><td>' + TYPE_LABEL[o.type] + '</td><td>' + mny(o.amount, reveal, studentId) + '</td><td>' + mny(o.balanceBefore, reveal, studentId) + '</td><td>' + mny(o.balanceAfter, reveal, studentId) + '</td></tr>').join('') +
+      '</tbody></table><p>المسلَّم: ' + mny(st.openingBalance, reveal, studentId) + ' — الرصيد الحالي: <b class="' + (neg ? 'neg-r' : '') + '">' + mny(bal, reveal, studentId) + '</b>' + (neg ? ' (عجز)' : '') + '</p>' +
+      '<div class="sign"><div>توقيع المشرف</div><div>توقيع ولي الأمر</div></div><footer><span>' + esc(h.sup) + '</span><span>MAD</span></footer>';
+    return '<div class="big">' + esc(h.org) + '</div><div class="c">كشف حساب</div><div class="c">' + esc(st.name) + '</div><hr>' +
+      ops.map(o => '<div class="row"><span>' + esc(o.refShown) + ' ' + TYPE_LABEL[o.type] + '</span>' + mny(o.amount, reveal, studentId) + '</div>').join('') + '<hr><div class="row"><span>الرصيد</span><b>' + mny(bal, reveal, studentId) + '</b></div>' + (neg ? '<div class="c">عجز</div>' : '') + '<div class="c">شكراً</div>';
+  }
+  const bodyFor = (cur, tpl, reveal) => cur.kind === 'receipt' ? receiptHTML(cur.id, tpl, reveal) : statementHTML(cur.id, tpl, reveal);
+  // طباعة داخل الصفحة عبر #print-root
+  function doPrint(html, tpl) {
+    const root = document.getElementById('print-root'); root.innerHTML = '<div class="tpl-' + tpl + '">' + html + '</div>'; setPageStyle(tpl);
+    window.addEventListener('afterprint', () => { root.innerHTML = ''; }, { once: true });
+    setTimeout(() => window.print(), 50);
+  }
+  // معاينة رسمية بنافذة قابلة للتبديل بين القوالب
+  function openPreview(cur) {
+    let tpl = State.get().settings.receiptTemplate || 'a4';
+    const m = UI.modal(cur.kind === 'receipt' ? 'معاينة الإيصال' : 'كشف حساب التلميذ',
+      '<div class="row no-print"><label for="rp-tpl">القالب</label><select id="rp-tpl" class="btn"><option value="a4">A4 رسمي</option><option value="t80">حراري 80mm</option><option value="t58">حراري 58mm</option></select>' +
+      '<button class="btn pri" id="rp-print">🖨 طباعة</button><button class="btn" id="rp-pdf">📄 حفظ PDF</button></div>' +
+      (UI.isMasked(cur.sid) ? '<div class="alert warn">الأرصدة مخفية: ستُعرض المبالغ مخفية في المعاينة.</div>' : '') +
+      '<div class="prev-wrap"><div id="rp-prev"></div></div>', { wide: true });
+    const sel = m.el.querySelector('#rp-tpl'), prev = m.el.querySelector('#rp-prev');
+    function draw() { prev.className = 'tpl-' + tpl; prev.style.width = tpl === 'a4' ? '190mm' : tpl === 't80' ? '72mm' : '48mm'; prev.innerHTML = bodyFor(cur, tpl, false); setPageStyle(tpl); }
+    sel.value = tpl; draw();
+    sel.onchange = () => { tpl = sel.value; State.setSetting('receiptTemplate', tpl); draw(); };
+    async function choose() { if (!UI.isMasked(cur.sid)) return true; const c = await UI.choice('الأرصدة مخفية حالياً', 'هل تريد طباعة/تصدير النسخة مخفية أم كاشفة؟', [['hidden', 'مخفية (موصى به)'], ['reveal', 'كاشفة']]); return c === 'reveal' ? 'reveal' : c === 'hidden'; }
+    m.el.querySelector('#rp-print').onclick = async () => { const c = await choose(); if (!c) return; doPrint(bodyFor(cur, tpl, c === 'reveal'), tpl); };
+    m.el.querySelector('#rp-pdf').onclick = async () => { const c = await choose(); if (!c) return; Export.toPDFHtml(bodyFor(cur, tpl, c === 'reveal'), cur.kind === 'receipt' ? 'إيصال' : 'كشف حساب', tpl); };
+  }
+  const receipt = uid => { const o = State.get().ops.find(x => x.uid === uid); if (o) openPreview({ kind: 'receipt', id: uid, sid: o.studentId }); };
+  const statement = sid => openPreview({ kind: 'statement', id: sid, sid });
+  const setTemplate = t => { State.setSetting('receiptTemplate', t); setPageStyle(t); };
+  return { receipt, statement, setTemplate, openPreview, setPageStyle, doPrint };
+})();
+
+/* ================= Export ================= */
+const Export = (() => {
+  const esc = Utils.escapeHTML, MASK = '•••••';
+  // بناء مجموعة بيانات: الأرصدة أو سجل التدقيق (الكل أو المصفّى)
+  function build(kind, scope) {
+    const w = State.get(), bal = State.balances();
+    if (kind === 'balances') {
+      const q = Utils.norm(UI.state.search || '');
+      let sts = State.students(); if (scope === 'filtered' && q) sts = sts.filter(s => Utils.norm(s.name).includes(q));
+      const eff = w.ops.filter(State.isEffective);
+      const rows = sts.map(s => {
+        const dep = Utils.round2(eff.filter(o => o.studentId === s.id && o.type === 'deposit').reduce((a, o) => a + o.amount, 0));
+        const ded = Utils.round2(eff.filter(o => o.studentId === s.id && o.type === 'deduction').reduce((a, o) => a + o.amount, 0));
+        return [s.name, s.openingBalance, dep, ded, bal[s.id], bal[s.id] < 0 ? 'عجز' : 'سليم'];
+      });
+      const sum = i => Utils.round2(rows.reduce((a, r) => a + r[i], 0));
+      return { kind, title: 'الأرصدة', headers: ['التلميذ', 'المسلَّم (MAD)', 'الإيداعات (MAD)', 'الخصومات (MAD)', 'المتبقي (MAD)', 'الحالة'], types: 's m m m m s'.split(' '), rows,
+        summary: [['عدد التلاميذ', rows.length, 0], ['المستفيدون (لهم مبلغ مسلَّم)', rows.filter(r => r[1] > 0).length, 0], ['إجمالي المسلَّم', sum(1), 1], ['إجمالي الإيداعات', sum(2), 1], ['إجمالي الخصومات', sum(3), 1], ['إجمالي المتبقي', sum(4), 1], ['إجمالي العجز', Utils.round2(rows.reduce((a, r) => a + (r[4] < 0 ? -r[4] : 0), 0)), 1]] };
+    }
+    const f = scope === 'filtered' ? UI.state.af : { archived: UI.state.af.archived };
+    const list = Audit.query(f, UI.state.desc), nm = id => (State.studentById(id) || {}).name || '';
+    const rows = list.map(o => [o.refShown, Utils.fmtDate(o.at), nm(o.studentId), TYPE_LABEL[o.type], o.reason, o.note || '', o.amount, o.balanceBefore, o.balanceAfter, o.voided ? 'مُلغاة' : (o.archived ? 'مؤرشفة' : 'فعّالة')]);
+    const eff = list.filter(State.isEffective);
+    return { kind, title: 'سجل التدقيق', headers: ['المرجع', 'التاريخ', 'التلميذ', 'النوع', 'البيان', 'الملاحظة', 'المبلغ (MAD)', 'قبل (MAD)', 'بعد (MAD)', 'الحالة'], types: 's s s s s s m m m s'.split(' '), rows,
+      summary: [['عدد العمليات', rows.length, 0], ['إجمالي الإيداعات الفعّالة', Utils.round2(eff.filter(o => o.type === 'deposit').reduce((a, o) => a + o.amount, 0)), 1], ['إجمالي الخصومات الفعّالة', Utils.round2(eff.filter(o => o.type === 'deduction').reduce((a, o) => a + o.amount, 0)), 1]] };
+  }
+  const cellVal = (ds, r, c, mask) => (ds.types[c] === 'm' && mask) ? MASK : r[c];
+  const fname = (ds, ext) => 'bank-' + (ds.kind === 'audit' ? 'audit-' : '') + Utils.stamp() + '.' + ext;
+  const hdr = () => { const s = State.get().settings; return { org: s.org || 'بنك المستفيدين', sup: s.supervisor || '' }; };
+  // Excel: SpreadsheetML مع معادلات أساسية
+  function toXLS(ds, mask) {
+    const x = esc, n = ds.rows.length;
+    const cell = (v, type, style, formula) => '<Cell' + (style ? ' ss:StyleID="' + style + '"' : '') + (formula ? ' ss:Formula="' + formula + '"' : '') + '><Data ss:Type="' + type + '">' + (type === 'String' ? x(v) : v) + '</Data></Cell>';
+    const money = (v, extra) => mask ? cell(MASK, 'String') : cell(v, 'Number', 'm', extra);
+    let rows = '<Row>' + ds.headers.map(h => cell(h, 'String', 'h')).join('') + '</Row>';
+    ds.rows.forEach(r => {
+      rows += '<Row>' + r.map((v, c) => {
+        if (ds.types[c] === 'm') return (ds.kind === 'balances' && c === 4 && !mask) ? cell(v, 'Number', 'm', '=RC[-3]+RC[-2]-RC[-1]') : money(v);
+        return cell(v, 'String');
+      }).join('') + '</Row>';
+    });
+    if (ds.kind === 'balances' && n) rows += '<Row>' + cell('المجموع', 'String', 'h') + [1, 2, 3, 4].map(c => { const t = Utils.round2(ds.rows.reduce((a, r) => a + r[c], 0)); return mask ? cell(MASK, 'String') : cell(t, 'Number', 'm', '=SUM(R[-' + n + ']C:R[-1]C)'); }).join('') + cell('', 'String') + '</Row>';
+    const sumRows = ds.summary.map(s => '<Row>' + cell(s[0], 'String') + (s[2] ? money(s[1]) : cell(s[1], 'Number')) + '</Row>').join('');
+    const xml = '<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>' +
+      '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
+      '<Styles><Style ss:ID="h"><Font ss:Bold="1"/><Interior ss:Color="#DCE6F1" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:ReadingOrder="RightToLeft"/></Style><Style ss:ID="m"><NumberFormat ss:Format="#,##0.00"/></Style></Styles>' +
+      '<Worksheet ss:Name="' + x(ds.title) + '"><Table>' + rows + '</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DisplayRightToLeft/></WorksheetOptions></Worksheet>' +
+      '<Worksheet ss:Name="الملخص"><Table><Row>' + cell('البند', 'String', 'h') + cell('القيمة', 'String', 'h') + '</Row>' + sumRows + '</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><DisplayRightToLeft/></WorksheetOptions></Worksheet></Workbook>';
+    Utils.download(fname(ds, 'xls'), 'application/vnd.ms-excel', xml);
+  }
+  // CSV بـ BOM مع تحييد حقن الصيغ
+  function toCSV(ds, mask, sep) {
+    const q = v => { if (typeof v === 'number') return v.toFixed(2); let s = String(v); if (/^[=+\-@]/.test(s) && s !== MASK) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const lines = [ds.headers.map(q).join(sep)];
+    ds.rows.forEach(r => lines.push(r.map((v, c) => q(cellVal(ds, r, c, mask))).join(sep)));
+    lines.push(''); ds.summary.forEach(s => lines.push([q(s[0]), (s[2] && mask) ? q(MASK) : q(s[1])].join(sep)));
+    Utils.download(fname(ds, 'csv'), 'text/csv;charset=utf-8', '\uFEFF' + lines.join('\r\n'));
+  }
+  function tableHTML(ds, mask) {
+    return '<table><thead><tr>' + ds.headers.map(h => '<th>' + esc(h) + '</th>').join('') + '</tr></thead><tbody>' +
+      ds.rows.map(r => '<tr>' + r.map((v, c) => '<td>' + (ds.types[c] === 'm' ? (mask ? MASK : '<bdi>' + Utils.fmtNum(v) + '</bdi>') : esc(v)) + '</td>').join('') + '</tr>').join('') + '</tbody></table>' +
+      '<h3>الملخص المالي</h3><table>' + ds.summary.map(s => '<tr><th>' + esc(s[0]) + '</th><td>' + (s[2] ? (mask ? MASK : Utils.fmtMoney(s[1])) : s[1]) + '</td></tr>').join('') + '</table>';
+  }
+  const docHead = ds => { const h = hdr(); return '<h1>' + esc(h.org) + '</h1><p>' + esc(ds.title) + ' — التاريخ: ' + Utils.stamp() + (h.sup ? ' — المشرف: ' + esc(h.sup) : '') + ' — العملة: MAD</p>'; };
+  // Word: HTML إلى .doc
+  function toDOC(ds, mask) {
+    const doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + esc(ds.title) + '</title>' +
+      '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
+      '<style>@page Section1{size:21cm 29.7cm;margin:2cm;mso-page-orientation:portrait}div.Section1{page:Section1}body{direction:rtl;font-family:"Traditional Arabic",Tahoma,sans-serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:4px;text-align:right}th{background:#dce6f1}</style></head>' +
+      '<body dir="rtl"><div class="Section1">' + docHead(ds) + tableHTML(ds, mask) + '</div>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
+</body></html>';
+    Utils.download(fname(ds, 'doc'), 'application/msword', '\uFEFF' + doc);
+  }
+  // PDF: نافذة طباعة مخصّصة أو طبقة داخل الصفحة عند حجب النوافذ
+  function toPDFHtml(body, title, tpl) {
+    tpl = tpl || 'a4';
+    const css = '<style>' + TPL_CSS + PAGE_CSS[tpl] + 'body{direction:rtl;font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic","Traditional Arabic",sans-serif;margin:0;padding:8px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #444;padding:3px 6px;text-align:right;font-size:10pt}th{background:#e5e5e5}thead{display:table-header-group}tr{page-break-inside:avoid}@media print{.no-print{display:none!important}}</style>';
+    const w = window.open('', '_blank', 'width=900,height=700');
+    if (!w) { UI.toast('حُجبت النافذة المنبثقة: سيُستعمل وضع الطباعة داخل الصفحة. اختر «حفظ كـ PDF».', 'err'); Print.doPrint(body, tpl); return; }
+    w.document.open();
+    w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' + css + '</head><body><div class="tpl-' + tpl + '">' + body + '</div>' +
+      '<div class="no-print" style="margin-top:12px"><button onclick="window.print()">طباعة / حفظ PDF</button></div><script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)})' + '<\/scr' + 'ipt>' + '</body></html>');
+    w.document.close();
+  }
+  function toPDF(ds, mask) { toPDFHtml(docHead(ds) + tableHTML(ds, mask), ds.title, 'a4'); }
+  return { build, toXLS, toCSV, toDOC, toPDF, toPDFHtml };
+})();
+
+/* ================= UI ================= */
+const UI = (() => {
+  const esc = Utils.escapeHTML, $ = (s, r = document) => r.querySelector(s);
+  const state = { tab: 'balances', search: '', af: { student: '', type: '', reason: '', from: '', to: '', text: '', archived: false }, desc: true };
+  let masked = false; try { masked = sessionStorage.getItem('bank.v1.mask') === '1'; } catch (e) {}
+  const revealed = new Map(), stack = [];
+  const TABS = [['balances', 'الأرصدة'], ['remaining', 'المتبقي بعد كل خصم'], ['audit', 'سجل التدقيق'], ['dataaudit', 'تدقيق البيانات'], ['sync', 'حسابات ومزامنة'], ['settings', 'الإعدادات'], ['guide', 'دليل الاستعمال']];
+
+  /* ---- الخصوصية: كل مبلغ يمر من هنا ---- */
+  const isMasked = sid => masked && !(sid && revealed.has(sid));
+  const moneyText = (v, sid) => isMasked(sid) ? '••••• MAD' : Utils.fmtMoney(v);
+  const money = (v, sid) => '<bdi class="num' + (!isMasked(sid) && v < 0 ? ' negtxt' : '') + '">' + moneyText(v, sid) + '</bdi>';
+  function toggleMask() {
+    masked = !masked; revealed.forEach(t => clearTimeout(t)); revealed.clear();
+    try { sessionStorage.setItem('bank.v1.mask', masked ? '1' : '0'); } catch (e) {}
+    render();
+  }
+  // كشف مؤقت لرصيد تلميذ
+  function reveal(id) {
+    if (revealed.has(id)) { clearTimeout(revealed.get(id)); revealed.delete(id); }
+    else revealed.set(id, setTimeout(() => { revealed.delete(id); render(); }, State.get().settings.revealTimeoutMs || 8000));
+    render();
+  }
+
+  /* ---- نوافذ وتنبيهات ---- */
+  function toast(msg, kind) {
+    const d = document.createElement('div'); d.textContent = msg; if (kind) d.className = kind; $('#toast').appendChild(d); setTimeout(() => d.remove(), 4500);
+  }
+  function modal(title, body, o) {
+    o = o || {}; const ov = document.createElement('div'); ov.className = 'overlay';
+    ov.innerHTML = '<div class="modal' + (o.wide ? ' wide' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="mh"><h2>' + esc(title) + '</h2><button class="x" data-close aria-label="إغلاق">✕</button></div><div class="mb">' + body + '</div></div>';
+    const prev = document.activeElement;
+    const api = { el: ov, onClose: null, close() { if (!ov.parentNode) return; ov.remove(); const i = stack.indexOf(api); if (i >= 0) stack.splice(i, 1); try { prev && prev.focus && prev.focus(); } catch (e) {} if (api.onClose) api.onClose(); } };
+    ov.addEventListener('mousedown', e => { if (e.target === ov && !o.sticky) api.close(); });
+    ov.addEventListener('click', e => { if (e.target.closest('[data-close]')) api.close(); });
+    $('#modal-root').appendChild(ov); stack.push(api);
+    const f = ov.querySelector('input:not([type=hidden]),select,textarea,.mb button'); if (f) f.focus();
+    return api;
+  }
+  function confirmBox(title, html, okLabel, danger) {
+    return new Promise(res => {
+      let done = false; const m = modal(title, '<p>' + html + '</p><div class="row end"><button class="btn" data-close>إلغاء</button><button class="btn ' + (danger ? 'danger' : 'pri') + '" id="cf-ok">' + esc(okLabel || 'تأكيد') + '</button></div>', { sticky: true });
+      m.el.querySelector('#cf-ok').onclick = () => { done = true; m.close(); res(true); }; m.onClose = () => { if (!done) res(false); };
+    });
+  }
+  // تأكيد مزدوج: نافذة أولى ثم كتابة كلمة «تأكيد»
+  async function confirmDouble(o) {
+    if (!await confirmBox(o.title, o.text, 'متابعة', true)) return false;
+    const word = o.word || 'تأكيد';
+    return new Promise(res => {
+      let done = false;
+      const m = modal(o.title + ' — تأكيد نهائي', '<p>للمتابعة اكتب الكلمة: <b>' + esc(word) + '</b></p><div class="fld"><label for="cd-in">كلمة التأكيد</label><input id="cd-in" autocomplete="off"></div><div class="row end"><button class="btn" data-close>إلغاء</button><button class="btn danger" id="cd-ok" disabled>تنفيذ</button></div>', { sticky: true });
+      const inp = m.el.querySelector('#cd-in'), ok = m.el.querySelector('#cd-ok');
+      inp.oninput = () => { ok.disabled = inp.value.trim() !== word; };
+      ok.onclick = () => { done = true; m.close(); res(true); }; m.onClose = () => { if (!done) res(false); };
+    });
+  }
+  function choice(title, text, opts) {
+    return new Promise(res => {
+      let done = false;
+      const m = modal(title, '<p>' + esc(text) + '</p><div class="row end">' + opts.map((o, i) => '<button class="btn ' + (i ? '' : 'pri') + '" data-v="' + esc(o[0]) + '">' + esc(o[1]) + '</button>').join('') + '<button class="btn" data-close>إلغاء</button></div>', { sticky: true });
+      m.el.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { done = true; m.close(); res(b.dataset.v); }); m.onClose = () => { if (!done) res(null); };
+    });
+  }
+
+  /* ---- لوحة المؤشرات والترويسة ---- */
+  function renderKpis() {
+    const t = State.totals(), bad = t.deficit > 0;
+    const k = (l, v, c) => '<div class="kpi' + (c ? ' ' + c : '') + '"><small>' + l + '</small><b>' + v + '</b></div>';
+    $('#kpis').innerHTML = k('عدد التلاميذ', t.students) + k('المستفيدون (لهم مبلغ مسلَّم)', t.beneficiaries) + k('بلا رصيد مسلَّم', t.noBalance) + k('إجمالي المسلَّم', money(t.delivered)) +
+      k('إجمالي المتبقي', money(t.remaining)) + k('إجمالي الخصومات', money(t.deductions)) + k('إجمالي العجز ' + (bad ? '⚠' : '✔'), money(t.deficit), bad ? 'bad' : '');
+  }
+  function renderHeader() {
+    const w = State.get(); $('#sel-policy').value = w.settings.deficitPolicy;
+    $('#pol-badge').textContent = 'السياسة: ' + (w.settings.deficitPolicy === 'strict' ? 'صارمة' : 'مرنة');
+    $('#ws-badge').textContent = '📁 ' + w.name;
+    const b = $('#btn-privacy'); b.setAttribute('aria-pressed', masked ? 'true' : 'false'); b.textContent = masked ? '🙈 إظهار الأرصدة' : '👁 إخفاء الأرصدة';
+    $('#tabs').innerHTML = TABS.map(t => '<button role="tab" data-act="tab" data-id="' + t[0] + '" aria-selected="' + (state.tab === t[0]) + '">' + t[1] + '</button>').join('');
+  }
+  function render() { renderHeader(); renderKpis(); const v = { balances, remaining, audit, dataaudit, sync, settings, guide }[state.tab]; $('#view').innerHTML = v(); afterView(); }
+  function afterView() {
+    const s = $('#bal-search'); if (s) s.value = state.search;
+    if (state.tab === 'audit') { const f = state.af; ['student', 'type', 'reason', 'from', 'to', 'text'].forEach(k => { const e = $('#af-' + k); if (e) e.value = f[k]; }); const a = $('#af-archived'); if (a) a.checked = f.archived; }
+  }
+
+  /* ---- ورقة الأرصدة ---- */
+  function balRows() {
+    const q = Utils.norm(state.search), bal = State.balances(), w = State.get(), eff = w.ops.filter(State.isEffective);
+    return State.students().filter(s => !q || Utils.norm(s.name).includes(q)).map((s, i) => {
+      const mine = eff.filter(o => o.studentId === s.id), dep = mine.filter(o => o.type === 'deposit').reduce((a, o) => a + o.amount, 0), ded = mine.filter(o => o.type === 'deduction');
+      return { s, i, dep: Utils.round2(dep), ded: Utils.round2(ded.reduce((a, o) => a + o.amount, 0)), cnt: ded.length, bal: bal[s.id] };
+    });
+  }
+  function balTable() {
+    const rows = balRows(), t = State.totals(), sum = (k) => Utils.round2(rows.reduce((a, r) => a + r[k], 0));
+    const def = Utils.round2(rows.reduce((a, r) => a + (r.bal < 0 ? -r.bal : 0), 0)), rem = Utils.round2(rows.reduce((a, r) => a + r.bal, 0)), del = Utils.round2(rows.reduce((a, r) => a + r.s.openingBalance, 0));
+    return '<div class="tw"><table><thead><tr><th>#</th><th class="nm">التلميذ</th><th>المسلَّم</th><th>الإيداعات</th><th>الخصومات</th><th>عدد الخصومات</th><th>المتبقي</th><th>الحالة</th><th>إجراءات</th></tr></thead><tbody>' +
+      (rows.length ? rows.map(r => { const neg = r.bal < 0, id = esc(r.s.id); return '<tr' + (neg ? ' class="neg"' : '') + '><td>' + (r.i + 1) + '</td><td class="nm">' + esc(r.s.name) + '</td><td>' + money(r.s.openingBalance, r.s.id) + '</td><td>' + money(r.dep, r.s.id) + '</td><td>' + money(r.ded, r.s.id) + '</td><td>' + r.cnt + '</td><td>' + money(r.bal, r.s.id) + '</td><td>' +
+        (neg ? '<span class="badge b-neg">⚠ عجز</span>' : r.bal === 0 ? '<span class="badge b-rev">صفر</span>' : '<span class="badge b-ok">✔ سليم</span>') + '</td><td><div class="row">' +
+        '<button class="btn sm" data-act="op" data-type="deduction" data-id="' + id + '" aria-label="خصم لـ ' + esc(r.s.name) + '">➖</button><button class="btn sm" data-act="op" data-type="deposit" data-id="' + id + '" aria-label="إيداع لـ ' + esc(r.s.name) + '">➕</button>' +
+        '<button class="btn sm" data-act="stmt" data-id="' + id + '" aria-label="كشف حساب ' + esc(r.s.name) + '">🧾</button><button class="btn sm" data-act="reveal" data-id="' + id + '" aria-label="كشف الرصيد مؤقتاً">👁</button></div></td></tr>'; }).join('') : '<tr><td colspan="9">لا نتائج.</td></tr>') +
+      '</tbody><tfoot><tr><td></td><td class="nm">المجموع' + (state.search ? ' (المعروض)' : '') + '</td><td>' + money(del) + '</td><td>' + money(sum('dep')) + '</td><td>' + money(sum('ded')) + '</td><td>' + rows.reduce((a, r) => a + r.cnt, 0) + '</td><td>' + money(rem) + '</td><td colspan="2">إجمالي العجز: ' + money(def) + '</td></tr></tfoot></table></div>';
+  }
+  function balances() {
+    return '<div class="panel"><div class="bar"><input type="search" id="bal-search" placeholder="🔍 بحث عن تلميذ" aria-label="بحث عن تلميذ">' +
+      '<button class="btn pri" data-act="op" data-type="deduction">➖ خصم</button><button class="btn pri" data-act="op" data-type="deposit">➕ إيداع</button><button class="btn" data-act="undo">↩ تراجع عن آخر عملية</button>' +
+      '<button class="btn" data-act="addStudent">👤 إضافة تلميذ</button><button class="btn" data-act="export" data-id="balances">⬇ تصدير النتائج</button></div><div id="bal-table">' + balTable() + '</div></div>';
+  }
+
+  /* ---- المتبقي بعد كل خصم (قراءة فقط، محسوب من الدفتر) ---- */
+  function remaining() {
+    const w = State.get(), q = '';
+    const head = '<tr><th class="nm">التلميذ</th><th>المسلَّم</th>' + Array.from({ length: 20 }, (_, i) => '<th>D' + (i + 1) + '</th>').join('') + '<th>المتبقي</th></tr>';
+    const body = State.students().filter(s => !q || Utils.norm(s.name).includes(q)).map(s => {
+      const eff = State.sorted(w.ops.filter(o => o.studentId === s.id && State.isEffective(o)));
+      let b = s.openingBalance; const after = [];
+      eff.forEach(o => { if (o.type === 'deposit') b = Utils.round2(b + o.amount); else { b = Utils.round2(b - o.amount); after.push(b); } });
+      return '<tr' + (b < 0 ? ' class="neg"' : '') + '><td class="nm">' + esc(s.name) + '</td><td>' + money(s.openingBalance, s.id) + '</td>' +
+        Array.from({ length: 20 }, (_, i) => '<td>' + (i < after.length ? money(after[i], s.id) : '<span class="hint">—</span>') + '</td>').join('') + '<td>' + money(b, s.id) + (after.length > 20 ? ' <span class="badge b-rev">+' + (after.length - 20) + ' أخرى</span>' : '') + '</td></tr>';
+    }).join('');
+    return '<div class="panel"><p class="hint">🔒 ورقة للقراءة فقط: الرصيد التراكمي بعد كل خصم (D1…D20) محسوب من دفتر العمليات. الخصم رقم 21 فما فوق يُحتسب في الرصيد ويظهر في سجل التدقيق مع إشارة «+N أخرى».</p><div class="tw"><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div></div>';
+  }
+
+  /* ---- سجل التدقيق ---- */
+  function auditResults() {
+    const list = Audit.query(state.af, state.desc), nm = id => (State.studentById(id) || {}).name || '؟';
+    return '<p class="hint" role="status">عدد النتائج: ' + list.length + '</p><div class="tw"><table><thead><tr><th>المرجع</th><th>التاريخ</th><th>التلميذ</th><th>النوع</th><th>البيان</th><th>الملاحظة</th><th>المبلغ</th><th>قبل</th><th>بعد</th><th>إيصال</th></tr></thead><tbody>' +
+      (list.length ? list.map(o => '<tr class="' + (o.voided ? 'voided' : '') + '"><td class="num">' + esc(o.refShown) + '</td><td class="num">' + Utils.fmtDate(o.at) + '</td><td>' + esc(nm(o.studentId)) + '</td><td><span class="badge ' + (o.type === 'deposit' ? 'b-dep' : o.type === 'deduction' ? 'b-ded' : 'b-rev') + '">' + (o.type === 'deposit' ? '➕ ' : o.type === 'deduction' ? '➖ ' : '↩ ') + TYPE_LABEL[o.type] + '</span>' + (o.voided ? ' <span class="badge b-rev">مُلغاة</span>' : '') + (o.archived ? ' <span class="badge b-rev">مؤرشفة</span>' : '') + '</td><td>' + esc(o.reason) + '</td><td>' + esc(o.note) + '</td><td>' + money(o.amount, o.studentId) + '</td><td>' + money(o.balanceBefore, o.studentId) + '</td><td>' + money(o.balanceAfter, o.studentId) + '</td><td><button class="btn sm" data-act="rcp" data-id="' + esc(o.uid) + '" aria-label="إيصال ' + esc(o.refShown) + '">🧾</button></td></tr>').join('') : '<tr><td colspan="10">لا عمليات مطابقة.</td></tr>') + '</tbody></table></div>';
+  }
+  function audit() {
+    const w = State.get(), opt = (a, f) => a.map(f).join('');
+    return '<div class="panel"><div class="bar">' +
+      '<div class="fld"><label for="af-student">التلميذ</label><select id="af-student"><option value="">الكل</option>' + opt(State.students(), s => '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>') + '</select></div>' +
+      '<div class="fld"><label for="af-type">النوع</label><select id="af-type"><option value="">الكل</option><option value="deduction">خصم</option><option value="deposit">إيداع</option><option value="reversal">عكس</option></select></div>' +
+      '<div class="fld"><label for="af-reason">البيان</label><select id="af-reason"><option value="">الكل</option>' + opt(Array.from(new Set(w.settings.reasons.concat(w.ops.map(o => o.reason)))), r => '<option value="' + esc(r) + '">' + esc(r) + '</option>') + '</select></div>' +
+      '<div class="fld"><label for="af-from">من</label><input type="date" id="af-from"></div><div class="fld"><label for="af-to">إلى</label><input type="date" id="af-to"></div>' +
+      '<div class="fld"><label for="af-text">بحث نصي</label><input type="search" id="af-text" placeholder="ملاحظة أو مرجع"></div></div>' +
+      '<div class="bar"><label><input type="checkbox" id="af-archived"> إظهار المؤرشف</label><button class="btn" data-act="sort">⇅ ' + (state.desc ? 'الأحدث أولاً' : 'الأقدم أولاً') + '</button><button class="btn" data-act="clearAudit">✖ مسح المرشحات</button><button class="btn" data-act="undo">↩ تراجع عن آخر عملية</button><button class="btn pri" data-act="export" data-id="audit">⬇ تصدير النتائج</button></div><div id="audit-res">' + auditResults() + '</div></div>';
+  }
+
+  /* ---- تدقيق البيانات ---- */
+  function dataaudit() {
+    const a = State.get().dataAudit, K = { note: 'ملاحظة', 'empty-col': 'أعمدة فارغة', formula: 'معادلات', other: 'أخرى' };
+    return '<div class="panel"><p class="hint">كل ما وُجد في ملف الإكسيل ولا يُعدّ بيانات نظيفة يُعرض هنا ولا يدخل الجداول الرئيسية.</p><div class="tw"><table><thead><tr><th>المصدر (ورقة/خلية)</th><th>النوع</th><th>النص</th></tr></thead><tbody>' +
+      a.map(d => '<tr><td>' + esc(d.source) + '</td><td>' + esc(K[d.kind] || d.kind) + '</td><td>' + esc(d.text) + '</td></tr>').join('') + '</tbody></table></div></div>';
+  }
+
+  /* ---- حسابات ومزامنة ---- */
+  function sync() {
+    const idx = State.index(), w = State.get(), c = w.settings.sync, snaps = State.listSnaps();
+    return '<div class="grid2"><div class="panel sec"><h3>ملفات العمل (Workspaces)</h3>' + idx.list.map(x => '<div class="ws-item' + (x.id === idx.current ? ' cur' : '') + '"><span>' + (x.id === idx.current ? '✔ ' : '') + esc(x.name) + '</span><span class="row"><button class="btn sm" data-act="wsSelect" data-id="' + esc(x.id) + '"' + (x.id === idx.current ? ' disabled' : '') + '>فتح</button><button class="btn sm" data-act="wsRename" data-id="' + esc(x.id) + '">✏</button><button class="btn sm" data-act="wsRemove" data-id="' + esc(x.id) + '"' + (idx.list.length < 2 ? ' disabled' : '') + '>🗑</button></span></div>').join('') +
+      '<div class="fld"><label for="ws-new">اسم ملف عمل جديد</label><input id="ws-new" placeholder="مثال: ملف العمل 2"></div><button class="btn pri" data-act="wsCreate">➕ إنشاء ملف عمل (من البيانات الأصلية)</button></div>' +
+      '<div class="panel sec"><h3>تصدير واستيراد JSON</h3><p class="hint">معرّف الجهاز: <span class="num">' + esc(State.deviceId()) + '</span></p><div class="row"><button class="btn pri" data-act="exportJSON">⬇ تصدير ملف المزامنة</button></div>' +
+      '<div class="fld" style="margin-top:10px"><label for="imp-mode">وضع الاستيراد</label><select id="imp-mode"><option value="merge">دمج (موصى به)</option><option value="replace">استبدال شامل</option></select></div><input type="file" id="imp-file" accept=".json,application/json" aria-label="ملف JSON"></div>' +
+      '<div class="panel sec"><h3>النسخ الاحتياطي</h3><div class="row"><button class="btn pri" data-act="backup">⬇ نسخة احتياطية JSON</button><button class="btn" data-act="snapNow">📸 لقطة الآن</button></div>' +
+      (snaps.length ? snaps.map(s => '<div class="ws-item"><span class="num">' + Utils.fmtDate(s.at) + ' — ' + s.students + ' تلميذ، ' + s.ops + ' عملية</span><button class="btn sm" data-act="snapRestore" data-id="' + s.n + '">استعادة</button></div>').join('') : '<p class="hint">لا لقطات بعد (تُنشأ تلقائياً كل بضع دقائق عند الحفظ).</p>') + '</div>' +
+      '<div class="panel sec"><h3>مزامنة سحابية (اختيارية — معطّلة افتراضياً)</h3><p class="hint">المنصة تعمل كاملةً دونها ولا يُرسَل أي طلب شبكي ما دامت معطّلة.</p>' +
+      '<label class="row"><input type="checkbox" id="rm-en"' + (c.enabled ? ' checked' : '') + '> تفعيل المزامنة السحابية</label>' +
+      '<div class="fld"><label for="rm-type">النوع</label><select id="rm-type"><option value="rest">REST</option><option value="file">ملف مشترك</option><option value="firebase">Firebase</option></select></div>' +
+      '<div class="fld"><label for="rm-url">العنوان (URL)</label><input id="rm-url" dir="ltr" value="' + esc(c.url) + '"></div><div class="fld"><label for="rm-token">المفتاح/الرمز (لا يُصدَّر)</label><input id="rm-token" type="password" dir="ltr" value="' + esc(c.token) + '"></div>' +
+      '<div class="fld"><label for="rm-int">فاصل المزامنة (دقائق، 0 = يدوي)</label><input id="rm-int" type="number" min="0" value="' + (c.intervalMin || 0) + '"></div>' +
+      '<div class="row"><button class="btn" data-act="rmTest">اختبار الاتصال</button><button class="btn" data-act="rmPush">دفع</button><button class="btn" data-act="rmPull">سحب</button></div><p class="hint" id="rm-msg" role="status">' + (c.lastSyncAt ? 'آخر مزامنة: ' + Utils.fmtDate(c.lastSyncAt) : '') + '</p></div></div>';
+  }
+
+  /* ---- الإعدادات ---- */
+  function settings() {
+    const s = State.get().settings, ar = State.get().archive;
+    return '<div class="grid2"><div class="panel sec"><h3>عام</h3><div class="fld"><label for="st-org">اسم المؤسسة</label><input id="st-org" value="' + esc(s.org) + '"></div><div class="fld"><label for="st-sup">اسم المشرف</label><input id="st-sup" value="' + esc(s.supervisor) + '"></div>' +
+      '<div class="fld"><label for="st-pol">سياسة العجز</label><select id="st-pol"><option value="strict"' + (s.deficitPolicy === 'strict' ? ' selected' : '') + '>صارمة: تمنع الخصم عند تجاوز الرصيد</option><option value="flexible"' + (s.deficitPolicy === 'flexible' ? ' selected' : '') + '>مرنة: تقبل بعد تأكيد المشرف وتلوّن بالأحمر</option></select></div>' +
+      '<div class="fld"><label for="st-tpl">قالب الإيصال الافتراضي</label><select id="st-tpl"><option value="a4"' + (s.receiptTemplate === 'a4' ? ' selected' : '') + '>A4</option><option value="t80"' + (s.receiptTemplate === 't80' ? ' selected' : '') + '>حراري 80mm</option><option value="t58"' + (s.receiptTemplate === 't58' ? ' selected' : '') + '>حراري 58mm</option></select></div>' +
+      '<label class="row"><input type="checkbox" id="st-auto"' + (s.autoReceiptPrompt ? ' checked' : '') + '> عرض نافذة «إيصال» بعد كل عملية</label>' +
+      '<div class="fld"><label for="st-rev">مدة الكشف المؤقت (ثوانٍ)</label><input id="st-rev" type="number" min="2" max="60" value="' + Math.round((s.revealTimeoutMs || 8000) / 1000) + '"></div><button class="btn pri" data-act="saveSettings">حفظ الإعدادات</button></div>' +
+      '<div class="panel sec"><h3>قائمة البيانات (الأسباب)</h3>' + s.reasons.map((r, i) => '<div class="ws-item"><span>' + esc(r) + '</span><span class="row"><button class="btn sm" data-act="rUp" data-id="' + i + '" aria-label="رفع">▲</button><button class="btn sm" data-act="rDown" data-id="' + i + '" aria-label="خفض">▼</button><button class="btn sm" data-act="rDel" data-id="' + i + '"' + (r === 'أخرى' ? ' disabled' : '') + ' aria-label="حذف">🗑</button></span></div>').join('') +
+      '<div class="row"><input id="r-new" class="btn" style="flex:1;text-align:right" placeholder="بند جديد"><button class="btn pri" data-act="rAdd">إضافة</button></div><p class="hint">حذف بند لا يغيّر العمليات القديمة. «أخرى» لا تُحذف.</p></div>' +
+      '<div class="panel sec"><h3>الأرشفة وإعادة الضبط</h3><div class="fld"><label for="ar-label">وصف الفترة</label><input id="ar-label" placeholder="مثال: الفصل الأول"></div><label class="row"><input type="checkbox" id="ar-reset" checked> تصفير الخصومات وجعل الأرصدة الباقية افتتاحية للفترة الجديدة</label>' +
+      '<div class="row" style="margin-top:8px"><button class="btn danger" data-act="archive">🗄 أرشفة الفترة الحالية</button><button class="btn danger" data-act="reset">♻ إعادة ضبط البيانات</button></div>' +
+      (ar.length ? '<h3 style="margin-top:12px">قائمة الأرشيف</h3>' + ar.map(a => '<div class="ws-item"><span>' + esc(a.label) + '</span><span class="num">' + Utils.fmtDate(a.at) + '</span></div>').join('') : '') + '</div></div>';
+  }
+
+  /* ---- دليل الاستعمال ---- */
+  function guide() {
+    return '<div class="panel guide"><h2>دليل الاستعمال</h2><p>المنصة تعمل كحساب بنكي مبسّط لكل تلميذ: مبلغ مسلَّم (رصيد افتتاحي) ثم خصومات وإيداعات تُسجَّل في دفتر عمليات، ويُحسب الرصيد منه دائماً.</p><ol>' +
+      '<li><b>الأرصدة:</b> ابحث عن التلميذ، ثم ➖ للخصم أو ➕ للإيداع. تظهر نافذة تطلب المبلغ (رقم موجب فقط؛ يُقبل 12.50 أو 12,50)، والتاريخ والوقت (افتراضياً الآن)، والسبب من القائمة، وملاحظة حرة. تُسجَّل مرجعاً تسلسلياً مثل OP-000123 مع الرصيد قبل العملية وبعدها.</li>' +
+      '<li><b>سياسة العجز:</b> من الشريط العلوي أو الإعدادات. «صارمة» تمنع الخصم الذي يتجاوز الرصيد وتذكر المتاح والعجز؛ «مرنة» تطلب تأكيد المشرف وتلوّن الصف والرصيد بالأحمر، ويظهر «إجمالي العجز» في لوحة المؤشرات وصف المجموع. الإيداع لا يتأثر بالسياسة.</li>' +
+      '<li><b>التراجع:</b> زر «تراجع عن آخر عملية» ينشئ عملية عكسية بمرجع خاص ويوسم الأصل «مُلغاة» دون حذف. لا يُتراجع إلا عن آخر عملية فعّالة، ولا عن عملية عكسية.</li>' +
+      '<li><b>المتبقي بعد كل خصم:</b> ورقة للقراءة فقط تعرض الرصيد التراكمي بعد كل خصم حتى 20 خصماً؛ ما زاد يظهر «+N أخرى» ويبقى كاملاً في السجل.</li>' +
+      '<li><b>سجل التدقيق:</b> مرتّب زمنياً، يُرشَّح بالتلميذ والنوع والبيان والفترة والنص (مرشحات تعمل معاً)، ولكل صف زر إيصال.</li>' +
+      '<li><b>الخصوصية:</b> زر «إخفاء الأرصدة» يحوّل كل المبالغ إلى ••••• MAD. زر 👁 بجانب التلميذ يكشف رصيده لثوانٍ ثم يعيد الإخفاء. عند الطباعة أو التصدير أثناء الإخفاء يُسأل المستخدم: مخفية أم كاشفة.</li>' +
+      '<li><b>الإيصالات والكشوف:</b> معاينة رسمية بقالب A4 أو حراري 80mm أو 58mm، مع مكان للتوقيع، وطباعة أو حفظ PDF.</li>' +
+      '<li><b>التصدير:</b> «تصدير النتائج» (الكل أو المصفّى) إلى Excel (.xls وCSV) وWord (.doc) وPDF، ويحمل اسم الملف تاريخ اليوم.</li>' +
+      '<li><b>الحفظ:</b> تلقائي في المتصفح مع مؤشر حالة، ولقطات احتياطية دوّارة (آخر 3) ونسخة JSON قابلة للتنزيل.</li>' +
+      '<li><b>حسابات ومزامنة:</b> ملفات عمل متعددة؛ تصدير/استيراد JSON بدمج ذكي لا يحذف سجلات الأجهزة الأخرى ولا يكرّر عند الاستيراد المتكرر؛ مزامنة سحابية اختيارية معطّلة افتراضياً.</li>' +
+      '<li><b>الأرشفة وإعادة الضبط:</b> الأرشفة تحفظ لقطة الفترة (ملف JSON) وتصفّر الخصومات اختيارياً مع إبقاء الأرصدة الباقية افتتاحية؛ كلاهما بتأكيد مزدوج.</li>' +
+      '<li><b>تدقيق البيانات:</b> ملاحظات الإكسيل الأصلي (مثل «عجز 35») والأعمدة الفارغة تُعرض هناك لتبقى الجداول نظيفة.</li></ol></div>';
+  }
+
+  /* ---- نموذج العملية ---- */
+  function openOp(type, studentId) {
+    const w = State.get(), sts = State.students(), reasons = w.settings.reasons;
+    const m = modal('تسجيل عملية', '<form id="op-form" novalidate><div class="fld"><label for="op-student">التلميذ</label><select id="op-student">' + sts.map(s => '<option value="' + esc(s.id) + '"' + (s.id === studentId ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></div>' +
+      '<div class="fld"><label for="op-type">نوع العملية</label><select id="op-type"><option value="deduction"' + (type === 'deduction' ? ' selected' : '') + '>➖ خصم</option><option value="deposit"' + (type === 'deposit' ? ' selected' : '') + '>➕ إيداع</option></select></div>' +
+      '<div class="fld"><label for="op-amount">المبلغ (MAD)</label><input id="op-amount" inputmode="decimal" autocomplete="off" placeholder="مثال: 12.50"></div>' +
+      '<div class="fld"><label for="op-at">التاريخ والوقت</label><input type="datetime-local" id="op-at" value="' + Utils.toLocalInput() + '"></div>' +
+      '<div class="fld"><label for="op-reason">السبب/البيان</label><select id="op-reason">' + reasons.map(r => '<option>' + esc(r) + '</option>').join('') + '</select></div>' +
+      '<div class="fld"><label for="op-note">ملاحظة</label><textarea id="op-note" rows="2" maxlength="500"></textarea></div>' +
+      '<div id="op-prev" class="hint" aria-live="polite"></div><div id="op-err" class="alert err" role="alert" hidden></div>' +
+      '<div class="row end"><button type="button" class="btn" data-close>إلغاء</button><button type="submit" class="btn pri">تسجيل</button></div></form>');
+    const g = id => m.el.querySelector('#' + id);
+    function prev() {
+      const a = Utils.parseAmount(g('op-amount').value), sid = g('op-student').value;
+      if (!g('op-amount').value.trim()) { g('op-prev').textContent = ''; return; }
+      if (!a.ok) { g('op-prev').textContent = a.error; return; }
+      const b = State.balanceOf(sid), after = Utils.round2(b + (g('op-type').value === 'deposit' ? a.value : -a.value));
+      g('op-prev').innerHTML = 'القيمة المعتمدة: <b>' + esc(a.normalized) + ' MAD</b> — الرصيد الحالي ' + money(b, sid) + ' ← بعد العملية ' + money(after, sid);
+    }
+    ['op-amount', 'op-student', 'op-type'].forEach(i => g(i).addEventListener('input', prev));
+    g('op-form').addEventListener('submit', async e => {
+      e.preventDefault(); const err = g('op-err'); err.hidden = true;
+      const p = { studentId: g('op-student').value, type: g('op-type').value, amountRaw: g('op-amount').value, at: g('op-at').value, reason: g('op-reason').value, note: g('op-note').value };
+      const v = Audit.validate(p);
+      if (!v.ok) {
+        err.hidden = false;
+        err.textContent = v.code === 'deficit' ? 'المتاح ' + moneyText(v.available, p.studentId) + '، المبلغ المطلوب ' + moneyText(v.requested, p.studentId) + '، العجز ' + moneyText(v.deficit, p.studentId) + '. (الوضع الصارم يمنع هذه العملية)' : v.message; return;
+      }
+      if (v.needsConfirm && !await confirmBox('تأكيد المشرف — عجز', 'هذه العملية تتجاوز الرصيد وتُنتج عجزاً قدره <b>' + moneyText(v.deficit, p.studentId) + '</b> (الرصيد بعدها ' + moneyText(v.resulting, p.studentId) + '). هل تؤكد قبولها؟', 'أؤكد القبول', true)) return;
+      const r = Audit.record(p); if (!r.ok) { err.hidden = false; err.textContent = r.message || 'تعذّر التسجيل.'; return; }
+      m.close(); render(); afterOp(r.op);
+    });
+  }
+  function afterOp(op) {
+    toast('تم تسجيل العملية ' + op.refShown, 'ok');
+    if (State.get().settings.autoReceiptPrompt) {
+      const m = modal('تمت العملية', '<p>المرجع: <b class="num">' + esc(op.refShown) + '</b> — ' + TYPE_LABEL[op.type] + ' ' + money(op.amount, op.studentId) + '</p><div class="row end"><button class="btn" data-close>إغلاق</button><button class="btn pri" id="ao-r">🧾 إيصال</button></div>');
+      m.el.querySelector('#ao-r').onclick = () => { m.close(); Print.receipt(op.uid); };
+    }
+  }
+  async function undo() {
+    const o = Audit.lastActiveOp(); if (!o) return toast('لا توجد عملية فعّالة للتراجع عنها.', 'err');
+    const st = State.studentById(o.studentId) || { name: '' };
+    if (!await confirmBox('تراجع عن آخر عملية', 'سيتم التراجع عن ' + TYPE_LABEL[o.type] + ' <b>' + esc(o.refShown) + '</b> (' + esc(st.name) + ' — ' + moneyText(o.amount, o.studentId) + ') بعملية عكسية. لا يُحذف شيء.', 'تراجع', true)) return;
+    const r = Audit.undoLast(); if (!r.ok) return toast(r.message, 'err'); toast('تم التراجع: ' + r.op.refShown, 'ok'); render();
+  }
+  function addStudent() {
+    const m = modal('إضافة تلميذ', '<form id="as-form" novalidate><div class="fld"><label for="as-name">الاسم</label><input id="as-name"></div><div class="fld"><label for="as-bal">المبلغ المسلَّم (اختياري)</label><input id="as-bal" inputmode="decimal" placeholder="0"></div><div id="as-err" class="alert err" hidden></div><div class="row end"><button type="button" class="btn" data-close>إلغاء</button><button class="btn pri">إضافة</button></div></form>');
+    m.el.querySelector('#as-form').onsubmit = e => {
+      e.preventDefault(); const n = m.el.querySelector('#as-name').value.trim(), raw = m.el.querySelector('#as-bal').value.trim(), er = m.el.querySelector('#as-err');
+      let bal = 0; if (raw && raw !== '0') { const a = Utils.parseAmount(raw); if (!a.ok) { er.hidden = false; er.textContent = a.error; return; } bal = a.value; }
+      if (!n) { er.hidden = false; er.textContent = 'الاسم مطلوب.'; return; }
+      const t = Utils.nowISO(); State.get().students.push({ id: Utils.uid('st'), name: n, openingBalance: bal, createdAt: t, updatedAt: t, deleted: false });
+      State.get().students.sort((x, y) => x.id < y.id ? -1 : 1); State.save(); m.close(); render();
+    };
+  }
+
+  /* ---- التصدير ---- */
+  function openExport(kind) {
+    const m = modal('تصدير النتائج', '<div class="fld"><label for="ex-scope">النطاق</label><select id="ex-scope"><option value="current">الكشف الحالي (كاملاً)</option><option value="filtered">الكشف المصفّى (حسب المرشحات/البحث الحالي)</option></select></div>' +
+      '<div class="fld"><label for="ex-fmt">الصيغة</label><select id="ex-fmt"><option value="xls">Excel (.xls)</option><option value="csv">Excel (CSV بـ BOM)</option><option value="doc">Word (.doc)</option><option value="pdf">PDF (طباعة)</option></select></div>' +
+      '<div class="fld"><label for="ex-sep">فاصل CSV</label><select id="ex-sep"><option value=",">فاصلة ،</option><option value=";">فاصلة منقوطة ;</option></select></div>' +
+      (masked ? '<div class="alert warn">الأرصدة مخفية حالياً.</div><div class="fld"><label for="ex-mask">المبالغ في الملف</label><select id="ex-mask"><option value="1">مخفية (موصى به)</option><option value="0">كاشفة</option></select></div>' : '') +
+      '<div class="row end"><button class="btn" data-close>إلغاء</button><button class="btn pri" id="ex-go">تصدير</button></div>');
+    m.el.querySelector('#ex-go').onclick = () => {
+      const ds = Export.build(kind, m.el.querySelector('#ex-scope').value), mk = masked && m.el.querySelector('#ex-mask').value === '1', f = m.el.querySelector('#ex-fmt').value;
+      if (f === 'xls') Export.toXLS(ds, mk); else if (f === 'csv') Export.toCSV(ds, mk, m.el.querySelector('#ex-sep').value); else if (f === 'doc') Export.toDOC(ds, mk); else Export.toPDF(ds, mk);
+      m.close(); toast('تم التصدير.', 'ok');
+    };
+  }
+
+  /* ---- استيراد JSON ---- */
+  function handleImport(file) {
+    const mode = $('#imp-mode').value, rd = new FileReader();
+    rd.onload = async () => {
+      const p = Sync.parseImport(String(rd.result)); if (!p.ok) return toast(p.message, 'err');
+      if (p.warn.length && !await confirmBox('تحذير', p.warn.map(esc).join('<br>') + '<br>هل تتابع؟', 'متابعة', true)) return;
+      const pv = Sync.previewImport(p.obj, mode), r = pv.report;
+      const body = mode === 'merge' ? '<p>معاينة الدمج: مضاف <b>' + r.added + '</b> — محدَّث <b>' + r.updated + '</b> — متعارض <b>' + r.conflicts + '</b> — متجاهَل <b>' + r.skipped + '</b></p>' : '<p>سيُستبدل محتوى ملف العمل الحالي بالكامل (' + r.added + ' عملية واردة) بعد أخذ لقطة احتياطية.</p>';
+      if (mode === 'replace') { if (!await confirmDouble({ title: 'استبدال شامل', text: body })) return; }
+      else if (!await confirmBox('تطبيق الدمج', body, 'تطبيق الدمج')) return;
+      Sync.applyImport(p.obj, mode); render(); toast('تم الاستيراد.', 'ok');
+    };
+    rd.readAsText(file);
+  }
+  function setRemoteMsg(t) { const e = $('#rm-msg'); if (e) e.textContent = t; }
+  function readRemoteFields() {
+    const c = State.get().settings.sync; c.type = $('#rm-type').value; c.url = $('#rm-url').value.trim(); c.token = $('#rm-token').value; c.intervalMin = Math.max(0, parseInt($('#rm-int').value, 10) || 0); State.save(); return c;
+  }
+
+  /* ---- الأحداث ---- */
+  const acts = {
+    tab: b => { state.tab = b.dataset.id; render(); }, privacy: () => toggleMask(), op: b => openOp(b.dataset.type, b.dataset.id), undo, reveal: b => reveal(b.dataset.id),
+    stmt: b => Print.statement(b.dataset.id), rcp: b => Print.receipt(b.dataset.id), addStudent, export: b => openExport(b.dataset.id),
+    sort: () => { state.desc = !state.desc; render(); }, clearAudit: () => { state.af = { student: '', type: '', reason: '', from: '', to: '', text: '', archived: false }; render(); },
+    exportJSON: () => { Sync.exportJSON(); toast('تم تنزيل ملف المزامنة.', 'ok'); }, backup: () => { Sync.exportJSON(); State.snapshot(); render(); },
+    snapNow: () => { const k = State.snapshot(); toast(k ? 'تم إنشاء لقطة.' : 'تعذّر إنشاء اللقطة.', k ? 'ok' : 'err'); render(); },
+    snapRestore: async b => { if (await confirmDouble({ title: 'استعادة لقطة', text: 'سيُستبدل ملف العمل الحالي بمحتوى اللقطة.' })) { State.restoreSnap(+b.dataset.id); render(); toast('تمت الاستعادة.', 'ok'); } },
+    wsCreate: () => { const n = $('#ws-new').value.trim() || 'ملف العمل ' + (State.index().list.length + 1); State.createWorkspace(n, true); render(); toast('تم إنشاء ملف العمل.', 'ok'); },
+    wsSelect: b => { if (State.switchWorkspace(b.dataset.id)) { render(); toast('تم التبديل.', 'ok'); } else toast('تعذّر فتح الملف.', 'err'); },
+    wsRename: b => { const n = prompt('الاسم الجديد:'); if (n && n.trim()) { State.renameWorkspace(b.dataset.id, n.trim()); render(); } },
+    wsRemove: async b => { if (await confirmDouble({ title: 'حذف ملف عمل', text: 'سيُحذف ملف العمل وكل بياناته نهائياً من هذا المتصفح.' })) { State.removeWorkspace(b.dataset.id); render(); } },
+    saveSettings: () => {
+      const s = State.get().settings; s.org = $('#st-org').value.trim(); s.supervisor = $('#st-sup').value.trim(); s.deficitPolicy = $('#st-pol').value; s.receiptTemplate = $('#st-tpl').value; s.autoReceiptPrompt = $('#st-auto').checked;
+      s.revealTimeoutMs = Math.min(60, Math.max(2, +$('#st-rev').value || 8)) * 1000; s.updatedAt = Utils.nowISO(); State.save(); render(); toast('تم حفظ الإعدادات.', 'ok');
+    },
+    rAdd: () => { const v = $('#r-new').value.trim(), s = State.get().settings; if (v && !s.reasons.includes(v)) { const i = s.reasons.indexOf('أخرى'); s.reasons.splice(i < 0 ? s.reasons.length : i, 0, v); s.updatedAt = Utils.nowISO(); State.save(); render(); } },
+    rDel: b => { const s = State.get().settings, r = s.reasons[+b.dataset.id]; if (r && r !== 'أخرى') { s.reasons.splice(+b.dataset.id, 1); s.updatedAt = Utils.nowISO(); State.save(); render(); } },
+    rUp: b => { const s = State.get().settings, i = +b.dataset.id; if (i > 0) { [s.reasons[i - 1], s.reasons[i]] = [s.reasons[i], s.reasons[i - 1]]; s.updatedAt = Utils.nowISO(); State.save(); render(); } },
+    rDown: b => { const s = State.get().settings, i = +b.dataset.id; if (i < s.reasons.length - 1) { [s.reasons[i + 1], s.reasons[i]] = [s.reasons[i], s.reasons[i + 1]]; s.updatedAt = Utils.nowISO(); State.save(); render(); } },
+    archive: async () => { if (await confirmDouble({ title: 'أرشفة الفترة', text: 'ستُحفظ لقطة الفترة الحالية' + ($('#ar-reset').checked ? ' ثم تُصفَّر الخصومات وتصبح الأرصدة الباقية افتتاحية.' : '.') })) { Sync.archive($('#ar-label').value.trim(), $('#ar-reset').checked); render(); toast('تمت الأرشفة.', 'ok'); } },
+    reset: async () => { if (await confirmDouble({ title: 'إعادة ضبط البيانات', text: 'ستعود الأرصدة إلى بيانات ملف الإكسيل الأصلي وتُؤرشف كل العمليات (لا تُحذف فيزيائياً). تؤخذ لقطة احتياطية قبل ذلك.' })) { Sync.resetAll(); render(); toast('تمت إعادة الضبط.', 'ok'); } },
+    rmTest: async () => { readRemoteFields(); setRemoteMsg('جارٍ الاختبار…'); const r = await Sync.remote.test(); setRemoteMsg(r.ok ? 'الاتصال سليم.' : r.msg); },
+    rmPush: async () => { readRemoteFields(); setRemoteMsg('جارٍ الدفع…'); const r = await Sync.remote.push(); setRemoteMsg(r.ok ? 'تم الدفع.' : r.msg); },
+    rmPull: async () => {
+      readRemoteFields(); setRemoteMsg('جارٍ السحب…'); const r = await Sync.remote.pull(); if (!r.ok) return setRemoteMsg(r.msg);
+      const p = Sync.parseImport(JSON.stringify(r.data)); if (!p.ok) return setRemoteMsg(p.message);
+      const rep = Sync.previewImport(p.obj, 'merge').report; setRemoteMsg('');
+      if (await confirmBox('دمج السحب', 'مضاف ' + rep.added + ' — محدَّث ' + rep.updated + ' — متعارض ' + rep.conflicts + ' — متجاهَل ' + rep.skipped, 'دمج')) { Sync.applyImport(p.obj, 'merge'); State.get().settings.sync.lastSyncAt = Utils.nowISO(); State.save(); render(); }
+    }
+  };
+  function bind() {
+    document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && acts[b.dataset.act]) { e.preventDefault(); acts[b.dataset.act](b); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && stack.length) stack[stack.length - 1].close(); });
+    const deb = Utils.debounce(() => { const t = $('#bal-table'); if (t) t.innerHTML = balTable(); else if (state.tab === 'remaining') render(); }, 150);
+    const debA = Utils.debounce(() => { const r = $('#audit-res'); if (r) r.innerHTML = auditResults(); }, 150);
+    document.addEventListener('input', e => {
+      const id = e.target.id || '';
+      if (id === 'bal-search') { state.search = e.target.value; deb(); }
+      else if (id.startsWith('af-')) { const k = id.slice(3); state.af[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; debA(); }
+      else if (id === 'rm-en') { const c = State.get().settings.sync; c.enabled = e.target.checked; State.save(); Sync.remote.schedule(r => r.ok || toast(r.msg)); setRemoteMsg(c.enabled ? 'المزامنة مفعّلة.' : 'المزامنة معطّلة.'); }
+    });
+    document.addEventListener('change', e => {
+      if (e.target.id === 'sel-policy') { State.setPolicy(e.target.value); render(); }
+      else if (e.target.id === 'imp-file' && e.target.files[0]) { handleImport(e.target.files[0]); e.target.value = ''; }
+      else if (e.target.id && e.target.id.startsWith('af-')) { const k = e.target.id.slice(3); state.af[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; debA(); }
+    });
+    State.onStatus(s => { const e = $('#save-status'); e.textContent = s.text; e.className = s.kind === 'error' ? 'err' : ''; });
+    { const e = $('#save-status'); e.textContent = State.status.text; }
+  }
+  return { state, isMasked, moneyText, money, toggleMask, reveal, toast, modal, confirmBox, confirmDouble, choice, render, bind };
+})();
+
+/* ================= اختبار ذاتي خفيف (من الكونسول: BankSelfTest()) ================= */
+function BankSelfTest() {
+  const res = [], ok = (n, c) => res.push({ test: n, pass: !!c });
+  ok('round2(0.1+0.2)=0.3', Utils.round2(0.1 + 0.2) === 0.3);
+  ok('round2(1.005)=1.01', Utils.round2(1.005) === 1.01);
+  ['abc', '-5', '0', '', '1e3', '1,5'].forEach(v => ok('parseAmount rejects ' + JSON.stringify(v), !Utils.parseAmount(v).ok));
+  ok('parseAmount 12.5', Utils.parseAmount('12.5').value === 12.5); ok('parseAmount 12,50', Utils.parseAmount('12,50').value === 12.5);
+  const w = State.newWorkspace('test', true);
+  ok('41 students', w.students.length === 41);
+  const t0 = State.calcBalances(w); ok('total 2120', Utils.round2(Object.values(t0).reduce((a, b) => a + b, 0)) === 2120);
+  ok('23 beneficiaries', w.students.filter(s => s.openingBalance > 0).length === 23);
+  const a = Utils.clone(w), b = Utils.clone(w);
+  Audit.makeOp(a, { studentId: 'st_003', type: 'deduction', amount: 10, reason: 'مقصف', at: new Date() });
+  Audit.makeOp(b, { studentId: 'st_010', type: 'deposit', amount: 5, reason: 'نشاط', at: new Date() });
+  const ab = Sync.merge(a, b).result, ba = Sync.merge(b, a).result;
+  ok('merge commutative', Utils.stable(State.calcBalances(ab)) === Utils.stable(State.calcBalances(ba)) && ab.ops.length === 2 && ba.ops.length === 2);
+  ok('merge idempotent', Sync.merge(ab, b).report.added === 0 && Sync.merge(ab, ab).report.updated === 0);
+  ok('ledger balance', State.calcBalances(ab).st_003 === 90 && State.calcBalances(ab).st_010 === 55);
+  console.table(res); return res.every(r => r.pass);
+}
+
+/* ================= الإقلاع ================= */
+(function boot() {
+  document.getElementById('tpl-style').textContent = TPL_CSS;
+  State.init(); UI.bind(); Print.setPageStyle(State.get().settings.receiptTemplate);
+  if (State.loadError()) UI.toast(State.loadError(), 'err');
+  UI.render(); Sync.remote.schedule();
+  window.BankSelfTest = BankSelfTest;
+})();
+' + '</scr' + 'ipt>' + '
+</body>
+</html>
