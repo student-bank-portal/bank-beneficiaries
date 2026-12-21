@@ -104,10 +104,6 @@ tfoot td{font-weight:700;background:#e3ecea}
 </style>
 <style id="tpl-style"></style>
 <style id="page-style"></style>
-
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#0b5252">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='12' fill='%230b5252'/><text x='32' y='42' font-size='28' text-anchor='middle' fill='%23ffd54a'>ب</text></svg>">
 </head>
 <body>
 <noscript>يتطلب هذا التطبيق تفعيل JavaScript.</noscript>
@@ -715,9 +711,7 @@ const Export = (() => {
     const doc = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>' + esc(ds.title) + '</title>' +
       '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->' +
       '<style>@page Section1{size:21cm 29.7cm;margin:2cm;mso-page-orientation:portrait}div.Section1{page:Section1}body{direction:rtl;font-family:"Traditional Arabic",Tahoma,sans-serif}table{border-collapse:collapse;width:100%}td,th{border:1px solid #444;padding:4px;text-align:right}th{background:#dce6f1}</style></head>' +
-      '<body dir="rtl"><div class="Section1">' + docHead(ds) + tableHTML(ds, mask) + '</div>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}</script>
-</body></html>';
+      '<body dir="rtl"><div class="Section1">' + docHead(ds) + tableHTML(ds, mask) + '</div></body></html>';
     Utils.download(fname(ds, 'doc'), 'application/msword', '\uFEFF' + doc);
   }
   // PDF: نافذة طباعة مخصّصة أو طبقة داخل الصفحة عند حجب النوافذ
@@ -728,7 +722,7 @@ const Export = (() => {
     if (!w) { UI.toast('حُجبت النافذة المنبثقة: سيُستعمل وضع الطباعة داخل الصفحة. اختر «حفظ كـ PDF».', 'err'); Print.doPrint(body, tpl); return; }
     w.document.open();
     w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' + css + '</head><body><div class="tpl-' + tpl + '">' + body + '</div>' +
-      '<div class="no-print" style="margin-top:12px"><button onclick="window.print()">طباعة / حفظ PDF</button></div><script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)})' + '<\/scr' + 'ipt>' + '</body></html>');
+      '<div class="no-print" style="margin-top:12px"><button onclick="window.print()">طباعة / حفظ PDF</button></div><script>window.addEventListener("load",function(){setTimeout(function(){window.print()},300)})<\/script></body></html>');
     w.document.close();
   }
   function toPDF(ds, mask) { toPDFHtml(docHead(ds) + tableHTML(ds, mask), ds.title, 'a4'); }
@@ -1103,6 +1097,6 @@ function BankSelfTest() {
   UI.render(); Sync.remote.schedule();
   window.BankSelfTest = BankSelfTest;
 })();
-' + '</scr' + 'ipt>' + '
+</script>
 </body>
 </html>
